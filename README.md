@@ -4,7 +4,7 @@
   <strong>English</strong> &nbsp;|&nbsp; <a href="./README.ar.md">العربية 🇪🇬</a>
 </p>
 
-<img src="docs/screenshots/en/08-github-hero-showcase.png" alt="Knit 1.0 Beta — Smart PC ↔ Phone Control Suite" width="100%" />
+<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/030f9ec4-887f-4f2b-aa97-dd10465a883e" />
 
 <h1>Knit 1.0 Beta</h1>
 
@@ -54,7 +54,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 ### Windows PC Desktop App
 
 #### 1. Control Hub — Media, Discord, PC Hardware & Live Phone Battery
-<img src="docs/screenshots/en/01-pc-control-hub.png" alt="Knit PC Control Hub" width="100%" />
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/70a35386-9d17-4b9a-8152-15126fc81d7f" />
 
 - **Media & Volume Control**: Switch effortlessly between **All PC Audio** (YouTube, VLC, browser, games) and **Spotify Only** with live album artwork, animated EQ bars, interactive seek scrubbing, and precision volume controls.
 - **Discord Live Sync**: Mute your mic, deafen audio, or leave your voice call in one click — with live voice channel name and active speakers synced directly from Discord.
@@ -65,7 +65,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 ---
 
 #### 2. Multi-AI Workspace Hub & Interactive Live Alerts
-<img src="docs/screenshots/en/02-pc-ai-hub.png" alt="Knit Multi-AI Hub" width="100%" />
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/40bb26c0-0dda-4887-9b7b-e3f9abad6455" />
 
 - **Auto-Detects Your AI Tools**: Automatically tracks **Antigravity**, **Claude**, **ChatGPT**, and **Gemini** across desktop apps, browser tabs, and local CLI sessions — showing live `Working / Open / Ready` status, CPU/RAM usage, and session activity.
 - **Interactive Permission & Question Cards**: Whenever an AI coding assistant asks permission to run a command or presents a multi-choice question, Knit surfaces clean **Allow / Reject** buttons and answer choices directly inside the hub (and mirrors them instantly to your phone!).
@@ -74,7 +74,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 ---
 
 #### 3. Wireless Phone Mirror & Full Control
-<img src="docs/screenshots/en/03-pc-phone-mirror.png" alt="Knit PC Phone Mirror" width="100%" />
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/44587116-3546-4348-a1b9-61b98e5976f7" />
 
 - **Crisp 60fps Wireless Mirroring**: Stream your Android phone screen directly to your Windows PC over Wi-Fi with ultra-low latency (`H.264`).
 - **Two Seamless Modes**:
@@ -85,7 +85,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 ---
 
 #### 4. 1080p 60fps Phone Virtual Webcam (`Knit Camera`)
-<img src="docs/screenshots/en/04-pc-live-cam.png" alt="Knit Live Cam Virtual Webcam" width="100%" />
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/a801901e-ecd7-4e86-85e4-0cebf4cad6ad" />
 
 - **Native Windows Virtual Camera**: Appears directly as **`Knit Camera`** inside **Discord, OBS Studio, Zoom, Google Meet, Microsoft Teams**, and Windows Camera.
 - **Up to 1080p @ 60fps (Wi-Fi or Fast USB)**: Use your phone's rear or front camera with hardware acceleration — and keep streaming smoothly even when your phone's screen is turned **OFF** to save battery.
@@ -97,7 +97,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 
 #### 5. Zero-Scroll Mobile Control Hub
 <p align="center">
-  <img src="docs/screenshots/en/05-mobile-hub.png" alt="Knit Android Control Hub" width="320" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/072f8eef-5cf0-4492-a9a8-17600b02f48f" />
 </p>
 
 - **Everything Fits on One Screen**: Control PC media & Spotify volume, mute/deafen/leave Discord calls, check PC CPU/RAM/GPU temperatures, and trigger Lock PC, Display Off, Screenshot, and Two-Way Clipboard without endless scrolling.
@@ -108,7 +108,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 
 #### 6. Approve AI Prompts & Tasks From Anywhere
 <p align="center">
-  <img src="docs/screenshots/en/06-mobile-ai-alerts.png" alt="Knit Android AI Alerts" width="320" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/0c2b268f-95b8-47d6-8f3f-92f6c5b2b3a3" />
 </p>
 
 - **Step Away From Your Desk**: Receive native Android push notifications the moment Antigravity, Claude, ChatGPT, or Gemini finishes a task or needs your input.
@@ -118,7 +118,7 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 
 #### 7. Low-Latency PC Remote Desktop & Direct Keyboard
 <p align="center">
-  <img src="docs/screenshots/en/07-mobile-pc-remote.png" alt="Knit Android PC Remote" width="320" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/7ced1bbf-9916-4ab7-a419-978a5f2f3a6d" />
 </p>
 
 - **Full Windows Control From Your Phone**: Choose **Direct Touch** or **Trackpad** mode, pick your monitor (multi-monitor supported), tune quality (`Eco / Balanced / High`), stream **PC Audio** to your phone, or jump into **Landscape Fullscreen** with a collapsible edge HUD.
