@@ -8,7 +8,7 @@
 
 <p>
   <strong>The ultra-lightweight, all-in-one Smart PC ↔ Phone Control Suite for Windows &amp; Android.</strong><br/>
-  Mirror screens, control media &amp; Discord, use your phone as a 1080p 60fps webcam, sync clipboards, and manage AI coding assistants — all privately over your local Wi-Fi.
+  Mirror screens, control media &amp; Discord, use your phone as a 1080p 60fps webcam, manage AI coding assistants, and <strong>control your entire PC remotely — even kilometers away over 4G/5G or any Wi-Fi!</strong>
 </p>
 
 <p>
@@ -17,7 +17,8 @@
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Privacy-100%25%20Local%20Wi--Fi-10b981?style=for-the-badge" alt="100% Local Wi-Fi" />
+  <img src="https://img.shields.io/badge/Remote%20PC-Anywhere%20(4G%20%2F%205G)-7c3aed?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Remote PC Control From Anywhere (4G / 5G)" />
+  <img src="https://img.shields.io/badge/Privacy-Local%20Wi--Fi%20%2B%20Encrypted%20Tunnel-10b981?style=for-the-badge" alt="Local Wi-Fi + Encrypted Tunnel" />
   <img src="https://img.shields.io/badge/Made%20in-Egypt%20%F0%9F%87%AA%F0%9F%87%AC-1f2937?style=for-the-badge" alt="Made in Egypt" />
 </p>
 
@@ -45,7 +46,18 @@
 
 Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and an Android phone — one for remote desktop, another for phone mirroring, another for a virtual webcam, another for a media/Discord deck, plus cloud tools for clipboard sharing.
 
-**Knit combines everything into one fast, Sumi-e inspired app** with a tiny memory footprint (`~90–160 MB` RAM), instant Arabic (`RTL`) & English (`LTR`) switching, Dark & Light themes, and **zero cloud middlemen** — your devices talk directly over your local Wi-Fi (or optionally over 4G/5G using a one-click Cloudflare Tunnel).
+**Knit combines everything into one fast, Sumi-e inspired app** with a tiny memory footprint (`~90–160 MB` RAM), instant Arabic (`RTL`) & English (`LTR`) switching, Dark & Light themes, direct local Wi-Fi speed at home, **AND built-in encrypted remote access so you can control your PC from anywhere in the world**.
+
+---
+
+## 🌍 Control Your PC From Kilometers Away — Anywhere in the World!
+
+> [!IMPORTANT]
+> **Knit is NOT limited to your home Wi-Fi!** You can use Knit and full **PC Remote** even when you are **kilometers away from your computer** — at work, university, a café, traveling, or on **4G / 5G mobile data**.
+
+- **Full Remote Access Over Any Network**: View & control your Windows desktop live, type with your phone keyboard, stream PC audio, approve AI agent permissions, check CPU/GPU temperatures, lock/sleep your PC, and sync clipboards — from **miles/kilometers away** as smoothly as sitting at your desk.
+- **One-Click Encrypted Tunnel (Zero Router Setup)**: Turn on **Settings → Remote Control Over Internet** on your PC to launch a private HTTPS/WSS **Cloudflare Tunnel** (or connect seamlessly via **Tailscale**) — **no port forwarding, no static IP, no paid subscription, and zero third-party cloud accounts**.
+- **Best of Both Worlds**: Automatic ultra-fast local Wi-Fi when you're at home + instant encrypted remote control whenever you step outside.
 
 ---
 
@@ -111,17 +123,18 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
   <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/0c2b268f-95b8-47d6-8f3f-92f6c5b2b3a3" />
 </p>
 
-- **Step Away From Your Desk**: Receive native Android push notifications the moment Antigravity, Claude, ChatGPT, or Gemini finishes a task or needs your input.
+- **Step Away — Even Kilometers Away**: Whether you're in the next room or miles away on **4G / 5G**, receive native Android push notifications the moment Antigravity, Claude, ChatGPT, or Gemini finishes a task or needs your input.
 - **1-Tap Remote Approvals**: Approve or reject commands, pick multiple-choice answers, or send a custom reply directly from your phone — synced instantaneously to your PC.
 
 ---
 
-#### 7. Low-Latency PC Remote Desktop & Direct Keyboard
+#### 7. Low-Latency PC Remote Desktop — Works Locally & Kilometers Away (4G / 5G)
 <p align="center">
   <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/7ced1bbf-9916-4ab7-a419-978a5f2f3a6d" />
 </p>
 
-- **Full Windows Control From Your Phone**: Choose **Direct Touch** or **Trackpad** mode, pick your monitor (multi-monitor supported), tune quality (`Eco / Balanced / High`), stream **PC Audio** to your phone, or jump into **Landscape Fullscreen** with a collapsible edge HUD.
+- **Control Your PC From Anywhere on Earth**: Works seamlessly on your home Wi-Fi **AND kilometers away over 4G / 5G or any external Wi-Fi** via Knit's built-in one-click Cloudflare Tunnel or Tailscale — leave your PC running at home and control it from anywhere!
+- **Full Windows Control From Your Phone**: Choose **Direct Touch** or **Trackpad** mode, pick your monitor (multi-monitor supported), tune quality (`Eco / Balanced / High`) for mobile data or Wi-Fi, stream **PC Audio** to your phone, or jump into **Landscape Fullscreen** with a collapsible edge HUD.
 - **Built-In PC Hotkeys Strip**: Instant buttons for `Win`, `Alt+Tab`, `Esc`, `Backspace`, `New Line`, `Enter`, `Tab`, `Ctrl+C`, `Ctrl+V`, `Ctrl+Z`, `Desktop (Win+D)`, and arrow keys.
 - **Zero-Box Direct Live Typing**: Type directly into any PC app with your phone's native keyboard — paired with a compact floating dock featuring **Send** and **New Line (`Shift+Enter`)** right underneath.
 
@@ -133,19 +146,20 @@ Most setups require **5 or 6 separate heavy apps** to connect a Windows PC and a
 | :---: | :--- |
 | **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local firewall rules. |
 | **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta.apk) on your Android phone (Android 8.0+). |
-| **3. Connect Instantly** | Connect both devices to the **same Wi-Fi network** and open Knit on your phone — it auto-discovers your PC, or scan the QR code inside **Settings** once. |
+| **3. Connect on Local Wi-Fi** | Connect both devices to the **same Wi-Fi network** and open Knit on your phone — it auto-discovers your PC, or scan the QR code inside **Settings** once. |
+| **4. Control From Kilometers Away (4G / 5G)** | Open **Settings → Remote Control Over Internet** on your PC and click **Start Internet Link** — open or save the private link in Knit on your phone to control your PC from **anywhere in the world** over mobile data or any Wi-Fi! |
 
 ### Optional Power Features
 - **Start with Windows**: Toggle automatic launch on Windows startup anytime from **Settings** inside the PC app.
 - **Full Touch/Keyboard Control in Phone Mirror**: Enable **Wireless Debugging** in Android Developer Options for zero-cable full remote control of your phone from PC.
-- **Control Over 4G / 5G Internet**: Open **Settings → Remote Control Over Internet** on PC to generate a private one-click Cloudflare Tunnel link.
+- **Tailscale Support**: Already use Tailscale? Knit detects your Tailscale IP automatically for permanent private access from anywhere.
 
 ---
 
 ## Performance & Privacy
 
 - **Ultra-Lightweight Footprint**: Runs at ~90–160 MB RAM on Windows and automatically suspends its UI when minimized to the system tray (`Eco` + native WebView2 suspension).
-- **100% Local-First**: All audio controls, screen streams, camera feeds, clipboard syncs, and AI alerts stay inside your private home/office Wi-Fi network over encrypted local HTTPS/WSS.
+- **Private & Encrypted Everywhere**: Runs directly over your local Wi-Fi at home with zero telemetry, and uses an encrypted end-to-end **HTTPS/WSS** private tunnel when controlling your PC remotely over **4G / 5G** from kilometers away.
 - **Bilingual Native UI**: Instant one-tap switching between **English** and **Arabic (العربية — full RTL)** with Dark & Light Sumi-e themes.
 
 ---
