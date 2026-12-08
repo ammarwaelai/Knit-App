@@ -4,8 +4,6 @@
   <strong>English</strong> &nbsp;|&nbsp; <a href="./README.ar.md">العربية 🇪🇬</a>
 </p>
 
-<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/030f9ec4-887f-4f2b-aa97-dd10465a883e" />
-
 <h1>Knit 1.0 Beta</h1>
 
 <p>
@@ -38,6 +36,8 @@
 </p>
 
 </div>
+
+<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/030f9ec4-887f-4f2b-aa97-dd10465a883e" />
 
 ---
 
