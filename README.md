@@ -40,7 +40,8 @@
 </div>
 
 <!-- 📸 UPLOAD UPDATED HERO IMAGE HERE: Live Screenshots/EN/09-github-hero-showcase.png -->
-<img width="2400" height="1350" alt="Knit 1.0 Beta Hero Showcase" src="https://github.com/user-attachments/assets/030f9ec4-887f-4f2b-aa97-dd10465a883e" />
+<img width="2400" height="1350" alt="Knit 1.0 Beta Hero Showcase" src=<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/7dc8b191-bf4b-4669-a321-059ca7a12128" />
+
 
 ---
 
