@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/tag/Knitapp">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <img src="https://img.shields.io/badge/Release-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="Release: Knit 1.0 Beta" />
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
@@ -24,15 +24,15 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
     <strong>⬇️ Download for Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk">
     <strong>📱 Download for Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/tag/Knitapp">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <strong>📦 All Releases</strong>
   </a>
 </p>
@@ -176,8 +176,8 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 
 | Step | Action |
 | :---: | :--- |
-| **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local LAN firewall rules. |
-| **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta.apk) on your Android phone (Android 7.0+). |
+| **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local LAN firewall rules. |
+| **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk) on your Android phone (Android 7.0+). |
 | **3. Connect on Local Wi-Fi** | Connect both devices to the **same Wi-Fi network** and open Knit on your phone — it auto-discovers your PC, or scan the QR code inside **Settings** once. |
 | **4. Transfer Files Locally (Experimental)** | Open the **Files** tab on PC or Phone, choose your save folder, pick files or a full folder, and tap **Start Transfer** (`0 MB` Internet — or plug in a USB cable for **USB Turbo 4×**!). |
 | **5. Control From Kilometers Away (4G / 5G)** | Open **Settings → Remote Control Over Internet** on your PC and click **Start Internet Link** — open or save the private link in Knit on your phone to control your PC from **anywhere in the world** over mobile data or any Wi-Fi! |
@@ -200,7 +200,7 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ## About & Feedback
 
 **Knit 1.0 Beta** is currently in active Beta — crafted with care by **Ammar Wael** (**Made in Egypt 🇪🇬**).  
-Found a bug, have a feature idea, or want to share feedback? Reach out anytime or open a [GitHub Issue](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/issues)!
+Found a bug, have a feature idea, or want to share feedback? Reach out anytime or open a [GitHub Issue](https://github.com/ammarwaelai/Knit-App/issues)!
 
 <p align="center">
   <a href="https://github.com/ammarwaelai"><img src="https://img.shields.io/badge/GitHub-ammarwaelai-181717?style=for-the-badge&logo=github" alt="GitHub" /></a>
