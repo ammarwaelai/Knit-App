@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/tag/Knitapp">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="الإصدار: Knit 1.0 Beta" />
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="ويندوز 10 و 11" />
@@ -26,15 +26,15 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
     <strong>⬇️ تحميل نسخة الكمبيوتر — Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk">
     <strong>📱 تحميل نسخة الأندرويد — Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/tag/Knitapp">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <strong>📦 صفحة الإصدارات</strong>
   </a>
 </p>
@@ -178,8 +178,8 @@
 
 | الخطوة | التنفيذ |
 | :---: | :--- |
-| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وإعدادات الشبكة تلقائيًا. |
-| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/releases/download/Knitapp/Knit-1.0-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
+| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وإعدادات الشبكة تلقائيًا. |
+| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
 | **3. الاتصال على الواي فاي المحلي** | وصّل الكمبيوتر والموبايل على **نفس شبكة الواي فاي** وافتح Knit على الموبايل — هيلقط جهازك تلقائيًا، أو امسح كود الـ QR من صفحة **الإعدادات** مرة واحدة بس. |
 | **4. نقل الملفات محلياً (تجريبي)** | افتح صفحة **نقل الملفات**، اختار مجلد الحفظ، اختار ملفاتك أو مجلد كامل واضغط **ابدأ النقل** (`0 ميجا نت` — أو وصّل كابل USB لوضع **USB Turbo 4×**!). |
 | **5. التحكم من أي مكان بعيد (4G / 5G)** | افتح **الإعدادات ← التحكم عبر الإنترنت** على الكمبيوتر واضغط **تشغيل رابط الإنترنت** — احفظ أو افتح الرابط الخاص في Knit على موبايلك عشان تتحكم في كمبيوترك **حتى لو بعيد عنه بكيلومترات** من أي شبكة! |
@@ -202,7 +202,7 @@
 ## عن المطوّر والتواصل
 
 **Knit 1.0 Beta** لسه في مرحلة البيتا والتطوير المستمر — من تطوير **عمار وائل (Ammar Wael)** (**صُنع في مصر 🇪🇬**).  
-لو واجهتك أي مشكلة، أو عندك اقتراح لميزة جديدة، تقدر تفتح [GitHub Issue](https://github.com/ammarwaelai/Knit-App-Phone-PC-Perfect-Link/issues) أو تتواصل معايا مباشرة من هنا:
+لو واجهتك أي مشكلة، أو عندك اقتراح لميزة جديدة، تقدر تفتح [GitHub Issue](https://github.com/ammarwaelai/Knit-App/issues) أو تتواصل معايا مباشرة من هنا:
 
 <p align="center">
   <a href="https://github.com/ammarwaelai"><img src="https://img.shields.io/badge/GitHub-ammarwaelai-181717?style=for-the-badge&logo=github" alt="GitHub" /></a>
