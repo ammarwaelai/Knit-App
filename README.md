@@ -39,9 +39,7 @@
 
 </div>
 
-<!-- 📸 UPLOAD UPDATED HERO IMAGE HERE: Live Screenshots/EN/09-github-hero-showcase.png -->
-<img width="2400" height="1350" alt="Knit 1.0 Beta Hero Showcase" src=<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/7dc8b191-bf4b-4669-a321-059ca7a12128" />
-
+<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/7dc8b191-bf4b-4669-a321-059ca7a12128" />
 
 ---
 
@@ -81,8 +79,8 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ### Windows PC Desktop App
 
 #### 1. Control Hub — Media, Discord, PC Hardware & Live Phone Battery
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/01-pc-control-hub.png -->
-<img width="2560" height="1640" alt="PC Control Hub" src="https://github.com/user-attachments/assets/70a35386-9d17-4b9a-8152-15126fc81d7f" />
+
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/78b86a4c-293e-4332-962e-de547faf907f" />
 
 - **Media & Volume Control**: Switch effortlessly between **All PC Audio** (YouTube, VLC, browser, games) and **Spotify Only** with live album artwork, animated EQ bars, interactive seek scrubbing, and precision volume controls.
 - **Discord Live Sync**: Mute your mic, deafen audio, or leave your voice call in one click — with live voice channel name and active speakers synced directly from Discord.
@@ -93,8 +91,8 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ---
 
 #### 2. Multi-AI Workspace Hub & Interactive Live Alerts
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/02-pc-ai-hub.png -->
-<img width="2560" height="1640" alt="Multi-AI Workspace Hub" src="https://github.com/user-attachments/assets/40bb26c0-0dda-4887-9b7b-e3f9abad6455" />
+
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/7372de33-c971-4200-8626-efc74e4d4d45" />
 
 - **Auto-Detects Your AI Tools**: Automatically tracks **Antigravity**, **Claude**, **ChatGPT**, and **Gemini** across desktop apps, browser tabs, and local CLI sessions — showing live `Working / Open / Ready` status, CPU/RAM usage, and live session progress.
 - **Interactive Permission & Question Cards**: Whenever an AI coding assistant asks permission to run a command or presents a multi-choice question, Knit surfaces clean **Allow / Reject** buttons and answer choices directly inside the hub (and mirrors them instantly to your phone!).
@@ -103,8 +101,8 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ---
 
 #### 3. Wireless Phone Mirror, Live Phone Audio & Full Control
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/03-pc-phone-mirror.png -->
-<img width="2560" height="1640" alt="Wireless Phone Mirror" src="https://github.com/user-attachments/assets/44587116-3546-4348-a1b9-61b98e5976f7" />
+
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/1ee0d900-32c1-4c35-916a-fbfc3c1374f9" />
 
 - **Crisp 60fps Wireless Mirroring**: Stream your Android phone screen directly to your Windows PC over Wi-Fi with ultra-low latency (`H.264`).
 - **Live Phone Audio Routing to PC**: Toggle **Phone Audio** to hear your phone's audio cleanly on your PC speakers (auto-muting the phone speaker while routed so there's zero double echo, with synced volume control).
@@ -116,8 +114,8 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ---
 
 #### 4. 1080p 60fps Phone Virtual Webcam (`Knit Camera`)
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/04-pc-live-cam.png -->
-<img width="2560" height="1640" alt="1080p 60fps Virtual Webcam" src="https://github.com/user-attachments/assets/a801901e-ecd7-4e86-85e4-0cebf4cad6ad" />
+
+<img width="2560" height="1640" alt="image" src="https://github.com/user-attachments/assets/00439c3b-3b6e-4c94-b511-c54dee3d5ba8" />
 
 - **Native Windows Virtual Camera**: Appears automatically as **`Knit Camera`** inside **Discord, OBS Studio, Zoom, Google Meet, Microsoft Teams**, and Windows Camera on both Windows 10 & Windows 11.
 - **Up to 1080p @ 60fps (Wi-Fi or Fast USB)**: Use your phone's rear or front camera with hardware acceleration — and keep streaming smoothly even when your phone's screen is turned **OFF** to save battery.
@@ -127,11 +125,7 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 
 #### 5. Local Wi-Fi & USB Turbo File Transfer — PC ↔ Phone (**EXPERIMENTAL**)
 
-> [!TIP]
-> **📸 Upload your live PC + Phone File Transfer screenshot right here on GitHub:**  
-> Drag & drop `Live Screenshots/EN/05-file-transfer-pc-phone.png` into this spot in the GitHub editor to replace this placeholder block!
-
-<!-- 📸 UPLOAD PC + PHONE LIVE FILE TRANSFER SCREENSHOT HERE: Live Screenshots/EN/05-file-transfer-pc-phone.png -->
+<img width="2400" height="1350" alt="image" src="https://github.com/user-attachments/assets/e58da8bf-8c1e-4ace-8ab4-4dfe67fa1e18" />
 
 - **⚠️ Experimental Feature**: Clearly marked **EXPERIMENTAL** inside the app while we continue pushing Wi-Fi & USB speeds even higher.
 - **100% Local LAN & USB (`0 MB` Internet)**: Files stream directly between your PC and phone without ever using cloud servers or Internet data.
@@ -143,9 +137,9 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ### Android Companion App
 
 #### 6. Zero-Scroll Mobile Control Hub
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/06-mobile-hub.png -->
+
 <p align="center">
-  <img width="780" height="1688" alt="Mobile Control Hub" src="https://github.com/user-attachments/assets/072f8eef-5cf0-4492-a9a8-17600b02f48f" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/e5418110-b4b8-45e7-8598-633a869eecd1" />
 </p>
 
 - **Everything Fits on One Screen**: Control PC media & Spotify volume, mute/deafen/leave Discord calls, check PC CPU/RAM/GPU temperatures, and trigger Lock PC, Display Off, Screenshot, and Two-Way Clipboard without endless scrolling.
@@ -155,9 +149,9 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ---
 
 #### 7. Approve AI Prompts & Tasks From Anywhere
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/07-mobile-ai-alerts.png -->
+
 <p align="center">
-  <img width="780" height="1688" alt="Mobile AI Alerts" src="https://github.com/user-attachments/assets/0c2b268f-95b8-47d6-8f3f-92f6c5b2b3a3" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/07d467f7-4e13-4af6-8ce2-44829af5a18b" />
 </p>
 
 - **Step Away — Even Kilometers Away**: Whether you're in the next room or miles away on **4G / 5G**, receive native Android push notifications the moment Antigravity, Claude, ChatGPT, or Gemini finishes a task or needs your input.
@@ -166,9 +160,9 @@ Most setups require **6 separate heavy apps** to connect a Windows PC and an And
 ---
 
 #### 8. Low-Latency PC Remote Desktop — Works Locally & Kilometers Away (4G / 5G)
-<!-- 📸 UPLOAD UPDATED IMAGE HERE: Live Screenshots/EN/08-mobile-pc-remote.png -->
+
 <p align="center">
-  <img width="780" height="1688" alt="Mobile PC Remote" src="https://github.com/user-attachments/assets/7ced1bbf-9916-4ab7-a419-978a5f2f3a6d" />
+  <img width="780" height="1688" alt="image" src="https://github.com/user-attachments/assets/21613a28-db02-4526-b327-fd2cb7c770b9" />
 </p>
 
 - **Control Your PC From Anywhere on Earth**: Works seamlessly on your home Wi-Fi **AND kilometers away over 4G / 5G or any external Wi-Fi** via Knit's built-in one-click Cloudflare Tunnel or Tailscale — leave your PC running at home and control it from anywhere!
@@ -213,4 +207,5 @@ Found a bug, have a feature idea, or want to share feedback? Reach out anytime o
   <a href="https://www.instagram.com/ammarwael.ai/"><img src="https://img.shields.io/badge/Instagram-@ammarwael.ai-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
   <a href="https://www.facebook.com/ammarwaelai"><img src="https://img.shields.io/badge/Facebook-ammarwaelai-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook" /></a>
   <a href="https://www.reddit.com/user/ammarwaell19/"><img src="https://img.shields.io/badge/Reddit-u/ammarwaell19-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Reddit" /></a>
+  <a href="https://www.linkedin.com/in/ammarwael19/"><img src="https://img.shields.io/badge/LinkedIn-ammarwael19-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI+PHBhdGggZD0iTTE5IDNhMiAyIDAgMCAxIDIgMnYxNGEyIDIgMCAwIDEtMiAySDVhMiAyIDAgMCAxLTItMlY1YTIgMiAwIDAgMSAyLTJoMTRtLS41IDE1LjV2LTUuM2EzLjI2IDMuMjYgMCAwIDAtMy4yNi0zLjI2Yy0uODUgMC0xLjg0LjUyLTIuMjggMS4zdi0xLjExaC0yLjc5djguMzdoMi43OXYtNC45M2MwLS43Ny42Mi0xLjQgMS4zOS0xLjRhMS40IDEuNCAwIDAgMSAxLjQgMS40djQuOTNoMi43NU02Ljg4IDguNTZhMS42OCAxLjY4IDAgMCAwIDEuNjgtMS42OGMwLS45My0uNzUtMS42OS0xLjY4LTEuNjlhMS42OSAxLjY5IDAgMCAwLTEuNjkgMS42OWMwIC45My43NiAxLjY4IDEuNjkgMS42OG0xLjM5IDkuOTR2LTguMzdINS41djguMzdoMi43N3oiLz48L3N2Zz4=" alt="LinkedIn" /></a>
 </p>
