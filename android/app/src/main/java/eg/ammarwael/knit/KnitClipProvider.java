@@ -55,11 +55,17 @@ public final class KnitClipProvider extends ContentProvider {
         Context ctx = getContext();
         if (ctx == null || uri == null) return null;
         String seg = uri.getLastPathSegment();
-        if (seg == null || seg.isEmpty() || seg.contains("/") || seg.contains("\\") || seg.contains("..")) {
+        if (seg == null || seg.isEmpty() || seg.contains("/") || seg.contains("\\") || seg.contains("..") || seg.indexOf('\0') >= 0) {
             return null;
         }
-        File f = new File(getClipDir(ctx), seg);
-        return (f.exists() && f.isFile()) ? f : null;
+        try {
+            File dir = getClipDir(ctx).getCanonicalFile();
+            File f = new File(dir, seg).getCanonicalFile();
+            if (!f.getPath().startsWith(dir.getPath() + File.separator)) return null;
+            return (f.exists() && f.isFile()) ? f : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     @Override
@@ -99,6 +105,9 @@ public final class KnitClipProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        if (mode != null && !"r".equals(mode)) {
+            throw new SecurityException("KnitClipProvider is strictly read-only");
+        }
         File f = resolveSafeFile(uri);
         if (f == null) throw new FileNotFoundException("Clip image not found");
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);

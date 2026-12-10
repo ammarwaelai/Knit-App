@@ -1782,7 +1782,15 @@ async function handleHttp(req, res) {
 
   // Discord OAuth callback helper page
   if (pathname === '/discord/callback') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Referrer-Policy': 'no-referrer',
+    });
     return res.end('<!doctype html><body style="background:#07090f;color:#e2e8f0;font-family:sans-serif;display:grid;place-items:center;height:100vh"><div><h2>Discord Authorized!</h2><p>You can close this tab and return to Knit.</p></div></body>');
   }
 

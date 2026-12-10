@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/Open%20Source-GNU%20GPL--3.0-10b981?style=for-the-badge&logo=gnu&logoColor=white" alt="Open Source: GNU GPL-3.0" />
   </a>
   <a href="https://github.com/ammarwaelai/Knit-App/actions/workflows/security-ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(20%2F20)" alt="Security CI Status" />
+    <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(21%2F21)" alt="Security CI Status" />
   </a>
   <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <img src="https://img.shields.io/badge/Release-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="Release: Knit 1.0 Beta" />
@@ -41,7 +41,7 @@
     <strong>📦 Releases &amp; SHA-256</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="#-security-first--100-open-source-architecture">
+  <a href="#security-architecture">
     <strong>🛡️ Security Architecture</strong>
   </a>
 </p>
@@ -60,11 +60,13 @@ Most setups require **6 separate heavy apps** (often locked behind paywalls, sub
 
 ---
 
+<a id="security-architecture"></a>
+
 ## 🛡️ Security-First & 100% Open-Source Architecture
 
 > [!NOTE]
 > **Zero Trust Required — Verify Every Single Line Yourself:**  
-> Because Knit connects your phone directly to your Windows PC, **you should never have to trust a closed-source black box.** The entire codebase — PC server ([`server.mjs`](./server.mjs), [`lib/`](./lib)), Windows native host & bridge ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs), [`native/WinBridge.cs`](./native/WinBridge.cs)), Web UI ([`public/`](./public)), and Android companion app ([`android/`](./android)) — is **100% Open Source under GNU GPL-3.0**, built cleanly with **zero code obfuscation**, and continuously tested by our **20-check live automated security audit suite** ([`tests/security-audit.mjs`](./tests/security-audit.mjs)) on every push via [GitHub Actions Security CI](./.github/workflows/security-ci.yml).
+> Because Knit connects your phone directly to your Windows PC, **you should never have to trust a closed-source black box.** The entire codebase — PC server ([`server.mjs`](./server.mjs), [`lib/`](./lib)), Windows native host & bridge ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs), [`native/WinBridge.cs`](./native/WinBridge.cs)), Web UI ([`public/`](./public)), and Android companion app ([`android/`](./android)) — is **100% Open Source under GNU GPL-3.0**, built cleanly with **zero code obfuscation**, and continuously tested by our **21-check live automated security audit suite** ([`tests/security-audit.mjs`](./tests/security-audit.mjs)) on every push via [GitHub Actions Security CI](./.github/workflows/security-ci.yml).
 
 ### Network & Trust Boundary Architecture
 
@@ -121,7 +123,7 @@ flowchart LR
 
 #### Q1: Why might Windows SmartScreen say "Windows protected your PC / Unknown Publisher"?
 Because Knit is a **100% free, solo-developer open-source project** and does not pay ~$300–$600/year for a commercial EV Code Signing certificate yet. Every open-source indie Windows installer without a paid EV cert triggers SmartScreen until enough users run it. You don't have to guess whether it's safe:
-1. Check the **20/20 live GitHub Actions Security CI** badge above.
+1. Check the **21/21 live GitHub Actions Security CI** badge above.
 2. Compare the **SHA-256 checksum** below against the installer you downloaded.
 3. Or build `Knit-1.0-Beta-Setup.exe` and `Knit-1.0-Beta.apk` directly from this public source code yourself (`npm run build:windows` / `npm run build:android`).
 
@@ -256,7 +258,7 @@ Read the full threat model and private vulnerability reporting guidelines in [`S
 
 #### 8. Low-Latency PC Remote Desktop — Works Locally & Kilometers Away (4G / 5G)
 <p align="center">
-  <img width="780" height="1688" alt="Mobile PC Remote" src="https://github.com/user-attachments/assets/21613a28-db2b-4526-b327-fd2cb7c770b9" />
+  <img width="780" height="1688" alt="Mobile PC Remote" src="./docs/screenshots/08-mobile-pc-remote.png" />
 </p>
 
 - **Control Your PC From Anywhere on Earth**: Works seamlessly on your home Wi-Fi **AND kilometers away over 4G / 5G or any external Wi-Fi** via Knit's built-in one-click Cloudflare Tunnel or Tailscale — leave your PC running at home and control it from anywhere!
@@ -282,8 +284,8 @@ Every official release binary is built cleanly from this public repository with 
 
 | Release File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.83 MB` | `6DDC41EFD73CD04D2D365088E9E236BB01C62B4A529DA33A9A1A3D36FAC23C98` |
-| `Knit-1.0-Beta.apk` (`v39`) | `434 KB` | `5F9111F6A677C80685A47F11D22BCDD837049265A1C4243E96AB72E502AF9151` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1D173937BBEEBE86218725ECC075D48FA66F3244586843AEC4C4D766C7D17D9B` |
+| `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
 
 Verify on Windows PowerShell:
 ```powershell
@@ -304,7 +306,7 @@ Knit-App/
 ├── android/                   # Native Android companion app (Java, Camera2, TLS pinning, LAN engine)
 ├── vcam/                      # Windows user-mode Virtual Camera COM DLLs (see THIRD_PARTY_NOTICES.md)
 ├── build/                     # Reproducible Open-Source Windows & Android build scripts
-├── tests/security-audit.mjs   # 20-check live automated security verification suite
+├── tests/security-audit.mjs   # 21-check live automated security verification suite
 ├── .github/workflows/         # Automated Security & Integrity CI (Windows + Ubuntu)
 ├── SECURITY.md                # Full Threat Model & Responsible Disclosure Policy
 └── LICENSE                    # GNU General Public License v3.0
@@ -318,7 +320,7 @@ cd Knit-App
 # 2. Install runtime dependencies (only 2 lightweight packages: ws + qrcode — 0 vulnerabilities)
 npm install
 
-# 3. Run the 20-check live automated security audit suite
+# 3. Run the 21-check live automated security audit suite
 npm run test:security
 
 # 4. Run Knit PC server directly from source

@@ -29,7 +29,7 @@ We aim to acknowledge reports within **48 hours** and release a verified fix as 
 
 ## Threat Model & Security Architecture (Verified Controls)
 
-Every official release is verified by our automated 20-check live security suite (`npm run test:security`) and GitHub Actions CI.
+Every official release is verified by our automated 21-check live security suite (`npm run test:security`) and GitHub Actions CI.
 
 ### 1. Zero Hardcoded Credentials & Cryptographic Authentication
 - **Per-Install Random Secrets**: On first launch, Knit generates a cryptographically random **256-bit API/WebSocket token** (`crypto.randomBytes(32)`) and a random **6-digit PIN** (`crypto.randomInt`) stored exclusively inside the user's private profile (`%LOCALAPPDATA%\Knit\config.json`).

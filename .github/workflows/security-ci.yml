@@ -47,5 +47,5 @@ jobs:
             Write-Host 'Windows Server runner without desktop WinMetadata — running security audit in headless WinBridge mode.'
           }
 
-      - name: Run Live Automated Security Test Suite (20 checks)
+      - name: Run Live Automated Security Test Suite (21 checks)
         run: npm run test:security

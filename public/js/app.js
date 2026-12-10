@@ -2203,7 +2203,7 @@ function updateAntigravityUi(ag) {
     if (sel.dataset.sig !== sig) {
       sel.dataset.sig = sig;
       sel.innerHTML = ag.sessions.map((s) =>
-        `<option value="${s.id}" ${s.id === curVal ? 'selected' : ''}>${s.liveState === 'WORKING' ? '[LIVE] ' : ''}${escHtml(s.title)} (${fmtNum(s.totalTokens)})</option>`
+        `<option value="${escHtml(s.id)}" ${s.id === curVal ? 'selected' : ''}>${s.liveState === 'WORKING' ? '[LIVE] ' : ''}${escHtml(s.title)} (${fmtNum(s.totalTokens)})</option>`
       ).join('');
     }
   }
@@ -5719,9 +5719,9 @@ async function openAdbQrPanel(reset = true) {
   if ($('btn-adb-qr-lbl')) $('btn-adb-qr-lbl').textContent = t('adbQrHideBtn');
   try {
     const r = await api(`/api/android/qr-pair${reset ? '?reset=1' : ''}`);
-    if (r.qrDataUrl) {
+    if (r.qrDataUrl && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(r.qrDataUrl))) {
       lastAdbQrSrc = r.qrDataUrl;
-      svgBox.innerHTML = `<img src="${r.qrDataUrl}" alt="Wireless ADB QR" style="width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:6px"/>`;
+      svgBox.innerHTML = `<img src="${escHtml(r.qrDataUrl)}" alt="Wireless ADB QR" style="width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:6px"/>`;
       const zImg = document.getElementById('adb-qr-zoom-img');
       if (zImg) zImg.src = r.qrDataUrl;
     } else if (r.qrSvg) {
@@ -5913,7 +5913,7 @@ function renderAndroidDevices(r) {
       const suffix = d.state === 'device'
         ? (d.battery != null ? ` (${d.battery}%)` : '')
         : ` (${d.state})`;
-      return `<option value="${escHtml(d.serial)}">[${modeTag}] ${escHtml(d.model)}${suffix}</option>`;
+      return `<option value="${escHtml(d.serial)}">[${escHtml(modeTag)}] ${escHtml(d.model)}${escHtml(suffix)}</option>`;
     }).join('');
     // ALWAYS respect the user's chosen device as long as it is still available in the list!
     // NEVER hijack or auto-revert a user's selection (e.g. Vivo Screen View) back to another phone (e.g. Realme Full Control)!

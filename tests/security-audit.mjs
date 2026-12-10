@@ -376,6 +376,22 @@ try {
   check('20. Token rotation immediately revokes old token (401) & activates new 256-bit token (200)',
     oldTokRejected && newTokWorks, `oldRevoked=${oldTokRejected}, newWorks=${newTokWorks}`);
 
+  // 21. Round 3 White-Box Hardening (Discord callback headers + Android strict URL/ContentProvider guards)
+  const dcCb = await rawReq({ path: '/discord/callback' });
+  const dcHdrsOk = dcCb.status === 200
+    && dcCb.headers['x-frame-options'] === 'DENY'
+    && String(dcCb.headers['content-security-policy'] || '').includes("frame-ancestors 'none'")
+    && dcCb.headers['cross-origin-resource-policy'] === 'same-origin';
+  const mainActSrc = readFileSync(join(ROOT_DIR, 'android', 'app', 'src', 'main', 'java', 'eg', 'ammarwael', 'knit', 'MainActivity.java'), 'utf8');
+  const clipProvSrc = readFileSync(join(ROOT_DIR, 'android', 'app', 'src', 'main', 'java', 'eg', 'ammarwael', 'knit', 'KnitClipProvider.java'), 'utf8');
+  const androidStrictOk = mainActSrc.includes('TlsPinning.isPrivateLanHost(host)')
+    && !mainActSrc.includes('host.startsWith("10.")')
+    && !mainActSrc.includes('origStr.startsWith("http://localhost")')
+    && clipProvSrc.includes('getCanonicalFile()')
+    && clipProvSrc.includes('strictly read-only');
+  check('21. White-box hardening verified (/discord/callback CSP, strict Android LAN host & read-only ClipProvider)',
+    dcHdrsOk && androidStrictOk, `discordCbHeaders=${dcHdrsOk}, androidStrict=${androidStrictOk}`);
+
   const passed = results.filter((r) => r.pass).length;
   console.log(`\n=== KNIT SECURITY AUDIT SUMMARY: ${passed} / ${results.length} PASSED ===`);
   if (passed !== results.length) process.exitCode = 1;

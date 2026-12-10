@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/Open%20Source-GNU%20GPL--3.0-10b981?style=for-the-badge&logo=gnu&logoColor=white" alt="مفتوح المصدر: GNU GPL-3.0" />
   </a>
   <a href="https://github.com/ammarwaelai/Knit-App/actions/workflows/security-ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(20%2F20)" alt="حالة فحص الأمان التلقائي" />
+    <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(21%2F21)" alt="حالة فحص الأمان التلقائي" />
   </a>
   <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
     <img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="الإصدار: Knit 1.0 Beta" />
@@ -43,7 +43,7 @@
     <strong>📦 الإصدارات وبصمات SHA-256</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="#-البنية-الأمنية-ومفتوح-المصدر-100">
+  <a href="#security-architecture">
     <strong>🛡️ تفاصيل الحماية والأمان</strong>
   </a>
 </p>
@@ -62,11 +62,13 @@
 
 ---
 
+<a id="security-architecture"></a>
+
 ## 🛡️ البنية الأمنية ومفتوح المصدر 100%
 
 > [!NOTE]
 > **مش مطلوب منك تثق عمياني — راجع كل سطر كود بنفسك:**  
-> لأن Knit بيدّي موبايلك تحكم مباشر في الكمبيوتر، قررنا نخلي المشروع بالكامل **مفتوح المصدر 100% برخصة GNU GPL-3.0** بدون أي تشويش أو Obfuscation. كل سطر في السيرفر ([`server.mjs`](./server.mjs), [`lib/`](./lib))، والجسر الأصلي لويندوز ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs), [`native/WinBridge.cs`](./native/WinBridge.cs))، والواجهة ([`public/`](./public))، وتطبيق أندرويد ([`android/`](./android)) متاح للمراجعة العامة، ومحمّي بـ **20 اختبار أمان حي تلقائي** ([`tests/security-audit.mjs`](./tests/security-audit.mjs)) بيشتغلوا أوتوماتيك على [GitHub Actions CI](./.github/workflows/security-ci.yml) مع كل تحديث.
+> لأن Knit بيدّي موبايلك تحكم مباشر في الكمبيوتر، قررنا نخلي المشروع بالكامل **مفتوح المصدر 100% برخصة GNU GPL-3.0** بدون أي تشويش أو Obfuscation. كل سطر في السيرفر ([`server.mjs`](./server.mjs), [`lib/`](./lib))، والجسر الأصلي لويندوز ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs), [`native/WinBridge.cs`](./native/WinBridge.cs))، والواجهة ([`public/`](./public))، وتطبيق أندرويد ([`android/`](./android)) متاح للمراجعة العامة، ومحمّي بـ **21 اختبار أمان حي تلقائي** ([`tests/security-audit.mjs`](./tests/security-audit.mjs)) بيشتغلوا أوتوماتيك على [GitHub Actions CI](./.github/workflows/security-ci.yml) مع كل تحديث.
 
 ### خريطة الشبكة وحدود الحماية
 
@@ -123,7 +125,7 @@ flowchart LR
 
 #### س1: ليه ممكن يظهر تحذير Windows SmartScreen (Unknown Publisher) وقت التثبيت؟
 لأن Knit مشروع **مفتوح المصدر ومجاني 100%** من مطوّر فردي ولسه مافيهوش شهادة توقيع تجارية EV (تكلفتها مئات الدولارات سنوياً). أي برنامج ويندوز مستقل بدون شهادة EV مدفوعة بيطلعله التحذير ده تلقائيًا. عشان تطمن 100%:
-1. راجع شارة **Security CI (20/20)** الخضراء فوق.
+1. راجع شارة **Security CI (21/21)** الخضراء فوق.
 2. قارن بصمة **SHA-256** بالملف اللي حملته.
 3. أو ابني الملفين (`Setup.exe` و`APK`) بنفسك مباشرة من الكود المفتوح هنا!
 
@@ -281,8 +283,8 @@ npm run test:security
 
 | الملف | الحجم | بصمة SHA-256 |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.83 MB` | `6DDC41EFD73CD04D2D365088E9E236BB01C62B4A529DA33A9A1A3D36FAC23C98` |
-| `Knit-1.0-Beta.apk` (`v39`) | `434 KB` | `5F9111F6A677C80685A47F11D22BCDD837049265A1C4243E96AB72E502AF9151` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1D173937BBEEBE86218725ECC075D48FA66F3244586843AEC4C4D766C7D17D9B` |
+| `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
 
 ---
 
@@ -297,7 +299,7 @@ Knit-App/
 ├── android/                   # تطبيق أندرويد الأصلي (Java, Camera2, TLS Pinning, محرك النقل المحلي)
 ├── vcam/                      # ملفات الكاميرا الافتراضية User-Mode (انظر THIRD_PARTY_NOTICES.md)
 ├── build/                     # سكريبتات البناء المفتوحة لويندوز وأندرويد
-├── tests/security-audit.mjs   # مجموعة الـ 20 اختبار أمان حي تلقائي
+├── tests/security-audit.mjs   # مجموعة الـ 21 اختبار أمان حي تلقائي
 ├── .github/workflows/         # فحص الأمان التلقائي على GitHub Actions
 ├── SECURITY.md                # النموذج الأمني الكامل وسياسة الإبلاغ الآمن
 └── LICENSE                    # رخصة GNU GPL-3.0

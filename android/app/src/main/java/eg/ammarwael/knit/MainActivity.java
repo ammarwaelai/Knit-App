@@ -365,7 +365,7 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
                     try {
                         Uri orig = request != null ? request.getOrigin() : null;
                         String origStr = orig != null ? orig.toString() : "";
-                        if (isAllowedKnitUrl(origStr) || origStr.startsWith("http://localhost") || origStr.startsWith("https://localhost")) {
+                        if (isAllowedKnitUrl(origStr)) {
                             request.grant(request.getResources());
                         } else if (request != null) {
                             request.deny();
@@ -415,7 +415,8 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
                     openExternal(u);
                     return true;
                 }
-                return false;
+                // Block non-http/https schemes (javascript:, file://, content://, data:) inside WebView
+                return true;
             }
 
             @Override
@@ -1671,14 +1672,12 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
     private static boolean isPrivateLanUrl(String url) {
         if (url == null) return false;
         try {
-            Uri u = Uri.parse(url);
+            Uri u = Uri.parse(url.trim());
+            String scheme = u.getScheme() != null ? u.getScheme().toLowerCase(Locale.US) : "";
+            if (!"http".equals(scheme) && !"https".equals(scheme)) return false;
+            if (u.getUserInfo() != null) return false;
             String host = u.getHost();
-            if (host == null) return false;
-            return host.equals("localhost")
-                    || host.equals("127.0.0.1")
-                    || host.startsWith("192.168.")
-                    || host.startsWith("10.")
-                    || host.matches("^172\\.(1[6-9]|2[0-9]|3[0-1])\\..*");
+            return host != null && TlsPinning.isPrivateLanHost(host);
         } catch (Exception ignored) {
             return false;
         }
