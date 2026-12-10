@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title Knit 1.0 Beta - Virtual Camera and Firewall Setup
+title Knit v1.0.1 Beta - Virtual Camera and Firewall Setup
 
 >nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
 if '%errorlevel%' NEQ '0' (
@@ -10,7 +10,7 @@ if '%errorlevel%' NEQ '0' (
 )
 
 echo ========================================================
-echo   Knit 1.0 Beta - Virtual Camera and LAN Firewall Setup
+echo   Knit v1.0.1 Beta - Virtual Camera and LAN Firewall Setup
 echo ========================================================
 set "APP_DIR=%~dp0"
 if "%APP_DIR:~-1%"=="\" set "APP_DIR=%APP_DIR:~0,-1%"

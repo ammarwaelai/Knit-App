@@ -6,7 +6,7 @@
   <a href="./README.md">English</a> &nbsp;|&nbsp; <strong>العربية 🇪🇬</strong> &nbsp;|&nbsp; <a href="./SECURITY.md">🛡️ سياسة الأمان</a> &nbsp;|&nbsp; <a href="./CONTRIBUTING.md">🤝 المساهمة في المشروع</a> &nbsp;|&nbsp; <a href="./THIRD_PARTY_NOTICES.md">📄 إشعارات الطرف الثالث</a>
 </p>
 
-<h1>Knit 1.0 Beta</h1>
+<h1>Knit v1.0.1 Beta</h1>
 
 <p>
   <strong>منظومة ربط وتحكم مفتوحة المصدر 100% (GNU GPL-3.0)، محصّنة أمنياً، وخفيفة جدًا بين كمبيوتر ويندوز وموبايل أندرويد.</strong><br/>
@@ -31,11 +31,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta-Setup.exe">
     <strong>⬇️ تحميل نسخة الكمبيوتر — Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta.apk">
     <strong>📱 تحميل نسخة الأندرويد — Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
@@ -50,7 +50,7 @@
 
 </div>
 
-<img width="2400" height="1350" alt="عرض Knit 1.0 Beta" src="https://github.com/user-attachments/assets/c7a25a94-359d-4549-bca5-2d46465f9b1b" />
+<img width="2400" height="1350" alt="عرض Knit v1.0.1 Beta" src="https://github.com/user-attachments/assets/c7a25a94-359d-4549-bca5-2d46465f9b1b" />
 
 ---
 
@@ -271,8 +271,8 @@ npm run test:security
 
 | الخطوة | التنفيذ |
 | :---: | :--- |
-| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وقواعد الشبكة المحلية تلقائيًا. |
-| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
+| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-v1.0.1-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وقواعد الشبكة المحلية تلقائيًا. |
+| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-v1.0.1-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
 | **3. الاتصال على الواي فاي المحلي** | وصّل الكمبيوتر والموبايل على **نفس شبكة الواي فاي** وافتح Knit على الموبايل — هيلقط جهازك تلقائيًا، أو امسح كود الـ QR من صفحة **الإعدادات** مرة واحدة بس. |
 | **4. نقل الملفات محلياً (تجريبي)** | افتح صفحة **نقل الملفات**، اختار مجلد الحفظ، اختار ملفاتك أو مجلد كامل واضغط **ابدأ النقل** (`0 ميجا نت` — أو وصّل كابل USB لوضع **USB Turbo 4×**!). |
 | **5. التحكم من أي مكان بعيد (4G / 5G)** | افتح **الإعدادات ← التحكم عبر الإنترنت** على الكمبيوتر واضغط **تشغيل رابط الإنترنت** — احفظ أو افتح الرابط الخاص في Knit على موبايلك عشان تتحكم في كمبيوترك **حتى لو بعيد عنه بكيلومترات** من أي شبكة! |
@@ -283,8 +283,8 @@ npm run test:security
 
 | الملف | الحجم | بصمة SHA-256 |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `ACAE8BEA0050352DA772D1D2FCB9D91EBAC2EBEBFD4F675A9816DE65C9FB7FFA` |
-| `Knit-1.0-Beta.apk` (`v41`) | `434 KB` | `CAA7022BD13F0101846B1A2DC9C334AC533443D168E9DE42BD1DED49FDDB97E4` |
+| `Knit-v1.0.1-Beta-Setup.exe` | `77.82 MB` | `23B22EA86349C875E1AF6FCE2B20F5822A88342DA983DEBCA21FB35EBD1A5D8E` |
+| `Knit-v1.0.1-Beta.apk` (`v42`) | `438 KB` | `33B99D34CBCA0EA8411AD09B66572FEDE347EC3DF9E59100F3D425197B97AC4F` |
 
 ---
 
@@ -319,7 +319,7 @@ npm start
 
 ## الرخصة، عن المطوّر والتواصل
 
-**Knit 1.0 Beta** مشروع مجاني ومفتوح المصدر بالكامل تحت رخصة **GNU GPL-3.0 ([`LICENSE`](./LICENSE))** — من تطوير **عمار وائل (Ammar Wael)** (**صُنع في مصر 🇪🇬**).  
+**Knit v1.0.1 Beta** مشروع مجاني ومفتوح المصدر بالكامل تحت رخصة **GNU GPL-3.0 ([`LICENSE`](./LICENSE))** — من تطوير **عمار وائل (Ammar Wael)** (**صُنع في مصر 🇪🇬**).  
 لو واجهتك أي مشكلة، أو عندك اقتراح، أو عايز تساهم بكود، افتح [GitHub Issue](https://github.com/ammarwaelai/Knit-App/issues) أو Pull Request — وللإبلاغ الخاص عن أي ملاحظة أمنية راجع [`SECURITY.md`](./SECURITY.md):
 
 <p align="center">

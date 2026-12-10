@@ -35,13 +35,13 @@ All security checks must pass with zero regressions.
 npm run build-native
 ```
 
-### 2. Build Full Windows Installer (`dist/Knit-1.0-Beta-Setup.exe`)
+### 2. Build Full Windows Installer (`dist/Knit-v<version>-Setup.exe`)
 Make sure `node`, `ffmpeg`, `scrcpy`, WebView2 SDK assemblies, and Inno Setup 6 (`ISCC.exe`) are available on `PATH` or configured via environment variables (`KNIT_FFMPEG`, `KNIT_SCRCPY_DIR`, `KNIT_WV2_DIR`, `KNIT_CLOUDFLARED`), then run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File build/build-windows.ps1
 ```
 
-### 3. Build Android APK (`dist/Knit-1.0-Beta.apk`)
+### 3. Build Android APK (`dist/Knit-v<version>.apk`)
 Set `JAVA_HOME` (JDK 17+) and `ANDROID_HOME` (SDK with `build-tools/35.0.0` and `platforms/android-35`), then run:
 ```powershell
 # Optional: supply your own release keystore password via environment variable

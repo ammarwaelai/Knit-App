@@ -21,6 +21,7 @@ import { ensureLocalTlsCert } from './lib/tls-cert.mjs';
 import { H264VirtualCamBridge } from './lib/h264-vcam.mjs';
 import { DiscordLevelDbWatcher } from './lib/discord-leveldb.mjs';
 import { APP_DIR, DATA_DIR, findBundledTool } from './lib/app-paths.mjs';
+import { APP_VERSION, APP_VERSION_UPPER } from './lib/app-version.mjs';
 import { LanDiscovery } from './lib/lan-discovery.mjs';
 
 const FFMPEG_BIN = findBundledTool('ffmpeg.exe', 'ffmpeg/ffmpeg.exe') || 'ffmpeg';
@@ -1803,7 +1804,7 @@ async function handleHttp(req, res) {
     const lanIps = getDiscoveryLanIps();
     return jsonResp(res, 200, {
       app: 'Knit',
-      version: 'Knit 1.0 Beta',
+      version: APP_VERSION,
       host: os.hostname(),
       ip: lanIps[0] || '127.0.0.1',
       ips: lanIps,
@@ -4575,8 +4576,11 @@ httpServer.listen(HTTP_PORT, '0.0.0.0', async () => {
     tunnelMgr.start().catch(() => {});
   }
   const info = await getConnectionInfo();
+  const bannerTitle = `${APP_VERSION_UPPER} — LIVE & READY`;
+  const bannerPadL = Math.max(2, Math.floor((54 - bannerTitle.length) / 2));
+  const bannerLine = ' '.repeat(bannerPadL) + bannerTitle + ' '.repeat(Math.max(1, 54 - bannerPadL - bannerTitle.length));
   console.log('\n╔══════════════════════════════════════════════════════╗');
-  console.log('║               KNIT 1.0 BETA — LIVE & READY           ║');
+  console.log(`║${bannerLine}║`);
   console.log('╠══════════════════════════════════════════════════════╣');
   console.log(`║  PC Local   : http://localhost:${HTTP_PORT}                 ║`);
   console.log(`║  Phone LAN  : ${info.httpUrl.padEnd(39)}║`);

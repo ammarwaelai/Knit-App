@@ -22,7 +22,7 @@ We aim to acknowledge reports within **48 hours** and release a verified fix as 
 
 | Version | Supported |
 | :--- | :---: |
-| **Knit 1.0 Beta (latest Open-Source release)** | ✅ Actively Maintained |
+| **Knit v1.0.1 Beta+ (latest Open-Source release)** | ✅ Actively Maintained |
 | Older pre-open-source / closed-source beta builds | ❌ Please upgrade immediately |
 
 ---
@@ -82,4 +82,4 @@ npm install
 npm run test:security
 ```
 
-All official GitHub Releases publish **SHA-256 checksums** for both `Knit-1.0-Beta-Setup.exe` and `Knit-1.0-Beta.apk`, built directly from this public repository with **zero obfuscation**.
+All official GitHub Releases publish **SHA-256 checksums** for both the Windows installer (`Knit-v<version>-Setup.exe`) and Android APK (`Knit-v<version>.apk`), built directly from this public repository with **zero obfuscation**.

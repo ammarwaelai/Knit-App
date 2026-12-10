@@ -4,7 +4,7 @@
   <strong>English</strong> &nbsp;|&nbsp; <a href="./README.ar.md">العربية 🇪🇬</a> &nbsp;|&nbsp; <a href="./SECURITY.md">🛡️ Security Policy</a> &nbsp;|&nbsp; <a href="./CONTRIBUTING.md">🤝 Contributing</a> &nbsp;|&nbsp; <a href="./THIRD_PARTY_NOTICES.md">📄 Third-Party Notices</a>
 </p>
 
-<h1>Knit 1.0 Beta</h1>
+<h1>Knit v1.0.1 Beta</h1>
 
 <p>
   <strong>100% Open-Source (GNU GPL-3.0), Security-Hardened, Ultra-Lightweight Smart PC ↔ Phone Control Suite for Windows &amp; Android.</strong><br/>
@@ -29,11 +29,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta-Setup.exe">
     <strong>⬇️ Download for Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta.apk">
     <strong>📱 Download for Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
@@ -48,7 +48,7 @@
 
 </div>
 
-<img width="2400" height="1350" alt="Knit 1.0 Beta Hero Showcase" src="https://github.com/user-attachments/assets/7dc8b191-bf4b-4669-a321-059ca7a12128" />
+<img width="2400" height="1350" alt="Knit v1.0.1 Beta Hero Showcase" src="https://github.com/user-attachments/assets/7dc8b191-bf4b-4669-a321-059ca7a12128" />
 
 ---
 
@@ -125,7 +125,7 @@ flowchart LR
 Because Knit is a **100% free, solo-developer open-source project** and does not pay ~$300–$600/year for a commercial EV Code Signing certificate yet. Every open-source indie Windows installer without a paid EV cert triggers SmartScreen until enough users run it. You don't have to guess whether it's safe:
 1. Check the **21/21 live GitHub Actions Security CI** badge above.
 2. Compare the **SHA-256 checksum** below against the installer you downloaded.
-3. Or build `Knit-1.0-Beta-Setup.exe` and `Knit-1.0-Beta.apk` directly from this public source code yourself (`npm run build:windows` / `npm run build:android`).
+3. Or build `Knit-v1.0.1-Beta-Setup.exe` and `Knit-v1.0.1-Beta.apk` directly from this public source code yourself (`npm run build:windows` / `npm run build:android`).
 
 #### Q2: Does Knit have any central server, cloud account, or hidden backdoor?
 **No.** Knit runs **100% locally** between your PC and your Android phone. When you are at home, traffic never leaves your Wi-Fi router (`0 MB` Internet). If you explicitly turn on the optional outside-home link, your PC opens a direct private **Cloudflare Quick Tunnel** (`trycloudflare.com`) or uses your own **Tailscale** mesh — there is no Knit cloud server anywhere.
@@ -272,8 +272,8 @@ Read the full threat model and private vulnerability reporting guidelines in [`S
 
 | Step | Action |
 | :---: | :--- |
-| **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local-LAN-only firewall rules. |
-| **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk) on your Android phone (Android 7.0+). |
+| **1. Install on PC** | Download and run [`Knit-v1.0.1-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local-LAN-only firewall rules. |
+| **2. Install on Android** | Download and install [`Knit-v1.0.1-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-v1.0.1-Beta.apk) on your Android phone (Android 7.0+). |
 | **3. Connect on Local Wi-Fi** | Connect both devices to the **same Wi-Fi network** and open Knit on your phone — it auto-discovers your PC, or scan the QR code inside **Settings** once. |
 | **4. Transfer Files Locally (Experimental)** | Open the **Files** tab on PC or Phone, choose your save folder, pick files or a full folder, and tap **Start Transfer** (`0 MB` Internet — or plug in a USB cable for **USB Turbo 4×**!). |
 | **5. Control From Kilometers Away (4G / 5G)** | Open **Settings → Remote Control Over Internet** on your PC and click **Start Internet Link** — open or save the private link in Knit on your phone to control your PC from **anywhere in the world** over mobile data or any Wi-Fi! |
@@ -284,13 +284,13 @@ Every official release binary is built cleanly from its matching immutable Git t
 
 | Release File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `ACAE8BEA0050352DA772D1D2FCB9D91EBAC2EBEBFD4F675A9816DE65C9FB7FFA` |
-| `Knit-1.0-Beta.apk` (`v41`) | `434 KB` | `CAA7022BD13F0101846B1A2DC9C334AC533443D168E9DE42BD1DED49FDDB97E4` |
+| `Knit-v1.0.1-Beta-Setup.exe` | `77.82 MB` | `23B22EA86349C875E1AF6FCE2B20F5822A88342DA983DEBCA21FB35EBD1A5D8E` |
+| `Knit-v1.0.1-Beta.apk` (`v42`) | `438 KB` | `33B99D34CBCA0EA8411AD09B66572FEDE347EC3DF9E59100F3D425197B97AC4F` |
 
 Verify on Windows PowerShell:
 ```powershell
-Get-FileHash .\Knit-1.0-Beta-Setup.exe -Algorithm SHA256
-Get-FileHash .\Knit-1.0-Beta.apk -Algorithm SHA256
+Get-FileHash .\Knit-v1.0.1-Beta-Setup.exe -Algorithm SHA256
+Get-FileHash .\Knit-v1.0.1-Beta.apk -Algorithm SHA256
 ```
 
 ---
@@ -339,7 +339,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`THIRD_PARTY_NOTICES.md`](./THIR
 
 ## License, About & Community
 
-**Knit 1.0 Beta** is free, Open-Source software licensed under the **GNU General Public License v3.0 ([`LICENSE`](./LICENSE))** — crafted with care by **Ammar Wael** (**Made in Egypt 🇪🇬**).
+**Knit v1.0.1 Beta** is free, Open-Source software licensed under the **GNU General Public License v3.0 ([`LICENSE`](./LICENSE))** — crafted with care by **Ammar Wael** (**Made in Egypt 🇪🇬**).
 
 Found a bug, have a feature idea, or want to contribute? Open a [GitHub Issue](https://github.com/ammarwaelai/Knit-App/issues), submit a Pull Request, or report security findings privately via [`SECURITY.md`](./SECURITY.md):
 

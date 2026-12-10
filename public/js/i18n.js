@@ -491,9 +491,9 @@ export const DICT = {
     toastTunnelStop: 'تم إيقاف رابط الإنترنت',
     toastUnlocked: 'تم تسجيل الدخول!',
 
-    // App Info (Knit 1.0 Beta)
+    // App Info (Knit v1.0.1 Beta)
     aboutVersionLabel: 'إصدار السوفتوير:',
-    aboutVersionValue: 'Knit 1.0 Beta',
+    aboutVersionValue: 'Knit v1.0.1 Beta',
     aboutFounderLabel: 'Founder:',
     aboutMadeInEgypt: 'Made In EGYPT',
     aboutBetaMessage: 'السوفتوير لسة في مرحلة البيتا، لو واجهت أي مشاكل أو باجز تقدر تتواصل معايا وتبلغني فوراً من هنا:',
@@ -1110,9 +1110,9 @@ export const DICT = {
     toastTunnelStop: 'Tunnel Stopped',
     toastUnlocked: 'Unlocked!',
 
-    // App Info (Knit 1.0 Beta)
+    // App Info (Knit v1.0.1 Beta)
     aboutVersionLabel: 'Software Version:',
-    aboutVersionValue: 'Knit 1.0 Beta',
+    aboutVersionValue: 'Knit v1.0.1 Beta',
     aboutFounderLabel: 'Founder:',
     aboutMadeInEgypt: 'Made In EGYPT',
     aboutBetaMessage: 'This software is still in Beta. If you run into any bugs or issues, feel free to reach out and report them right away:',

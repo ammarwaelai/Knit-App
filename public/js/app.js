@@ -5436,6 +5436,7 @@ function extractAvcCodecString(spsBytes) {
 let h264Ts = 0;
 let h264Codec = '';
 let h264NeedKey = true;
+let h264LastResetAt = 0;
 let phoneFpsFrames = 0;
 let phoneFpsTick = performance.now();
 
@@ -5444,6 +5445,11 @@ function initAndroidH264Decoder(codec) {
   h264Codec = codec;
   h264Decoder = new VideoDecoder({
     output: (frame) => {
+      // Skip redundant software Canvas2D blits on stale frames when a weak CPU falls behind
+      if (h264Decoder && h264Decoder.decodeQueueSize > 1) {
+        frame.close();
+        return;
+      }
       if (phoneCanvas.width !== frame.displayWidth || phoneCanvas.height !== frame.displayHeight) {
         phoneCanvas.width = frame.displayWidth;
         phoneCanvas.height = frame.displayHeight;
@@ -5503,6 +5509,17 @@ function decodeAndroidH264(flags, data) {
     else return;
   }
   if (h264NeedKey && !isKey) return;
+
+  // Prevent multi-second decode-queue lag buildup on older dual-core / software-rendered laptops
+  if (!isKey && h264Decoder.decodeQueueSize > 10) {
+    h264NeedKey = true;
+    const now = Date.now();
+    if (now - h264LastResetAt > 1200) {
+      h264LastResetAt = now;
+      wsSend({ type: 'android_reset_video' });
+    }
+    return;
+  }
 
   let payload = data;
   if (isKey && !isConfig && h264ConfigChunk) {
@@ -5952,9 +5969,10 @@ $('btn-android-start').onclick = async () => {
     toast(t('toastMirrorStarting'));
     const r = await api('/api/android/stream/start', 'POST', {
       serial,
-      maxSize: 1280,
-      maxFps: 60,
-      bitRate: 6000000,
+      maxSize: ecoMode ? 720 : 1280,
+      maxFps: ecoMode ? 24 : 60,
+      fps: ecoMode ? 24 : 30,
+      bitRate: ecoMode ? 2000000 : 6000000,
       audio: phoneAudioEnabled,
     });
     $('btn-android-start').classList.add('hidden');

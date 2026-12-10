@@ -6,6 +6,24 @@ $RES_DIR = Join-Path $ANDROID_DIR 'res'
 $JAVA_DIR = Join-Path $ANDROID_DIR 'java'
 $MANIFEST = Join-Path $ANDROID_DIR 'AndroidManifest.xml'
 
+# Derive APK version & output filename automatically from package.json
+$PKG_VER = ((Get-Content (Join-Path $ROOT 'package.json') -Raw | ConvertFrom-Json).version).Trim()
+if ($PKG_VER -match '^(\d+\.\d+\.\d+)(?:-(.+))?$') {
+    $VER_BASE = $Matches[1]
+    if ($Matches[2]) {
+        $preParts = ($Matches[2] -split '[-.]+') | Where-Object { $_ } | ForEach-Object { $_.Substring(0,1).ToUpper() + $_.Substring(1).ToLower() }
+        $APP_DISPLAY_VER = "Knit v$VER_BASE $($preParts -join ' ')"
+        $APK_FILENAME    = "Knit-v$VER_BASE-$($preParts -join '-').apk"
+    } else {
+        $APP_DISPLAY_VER = "Knit v$VER_BASE"
+        $APK_FILENAME    = "Knit-v$VER_BASE.apk"
+    }
+} else {
+    $APP_DISPLAY_VER = "Knit v$PKG_VER"
+    $APK_FILENAME    = "Knit-v$PKG_VER.apk"
+}
+Write-Host "Building Android APK: $APP_DISPLAY_VER ($APK_FILENAME)..."
+
 # Locate JDK 17+ dynamically (JAVA_HOME -> Adoptium -> PATH)
 $JDK_BIN = $null
 if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\javac.exe'))) {
@@ -69,7 +87,7 @@ $RES_ZIP      = Join-Path $WORK 'compiled_res.zip'
 $UNSIGNED_APK = Join-Path $WORK 'knit-unsigned.apk'
 $PACKED_APK   = Join-Path $WORK 'knit-packed.apk'
 $ALIGNED_APK  = Join-Path $WORK 'knit-aligned.apk'
-$FINAL_APK    = Join-Path $DIST_DIR 'Knit-1.0-Beta.apk'
+$FINAL_APK    = Join-Path $DIST_DIR $APK_FILENAME
 $PACK_SCRIPT  = Join-Path $PSScriptRoot 'pack-apk.mjs'
 
 # Keystore handling — NEVER hardcode release passwords in public source!
@@ -111,7 +129,7 @@ Write-Host '[2/6] Linking resources & generating R.java...'
     --java $GEN_DIR `
     --min-sdk-version 24 `
     --target-sdk-version 34 `
-    --version-name 'Knit 1.0 Beta' `
+    --version-name $APP_DISPLAY_VER `
     --auto-add-overlay `
     $RES_ZIP
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
@@ -147,7 +165,7 @@ if ($LASTEXITCODE -ne 0) { throw 'pack-apk.mjs failed' }
 & $ZIPALIGN -p -f 4 $PACKED_APK $ALIGNED_APK
 if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
 
-Write-Host '[6/6] Signing & verifying Knit-1.0-Beta.apk...'
+Write-Host "[6/6] Signing & verifying $APK_FILENAME..."
 & $APKSIGNER sign `
     --ks $KEYSTORE `
     --ks-key-alias $KS_ALIAS `

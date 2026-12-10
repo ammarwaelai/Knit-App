@@ -2,7 +2,7 @@
 
 Knit itself is licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)** (see [`LICENSE`](./LICENSE)).
 
-Knit also uses or bundles the following open-source / platform components in its Windows installer (`Knit-1.0-Beta-Setup.exe`):
+Knit also uses or bundles the following open-source / platform components in its Windows installer (`Knit-v1.0.1-Beta-Setup.exe`):
 
 | Component | Purpose | License / Upstream |
 | :--- | :--- | :--- |

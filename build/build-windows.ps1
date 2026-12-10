@@ -7,6 +7,28 @@ $ICO      = Join-Path $ROOT 'build\assets\knit.ico'
 $MANIFEST = Join-Path $ROOT 'native\Knit.exe.manifest'
 $CSC      = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 
+# Derive installer version & output filename automatically from package.json
+$PKG_VER = ((Get-Content (Join-Path $ROOT 'package.json') -Raw | ConvertFrom-Json).version).Trim()
+if ($PKG_VER -match '^(\d+\.\d+\.\d+)(?:-(.+))?$') {
+    $VER_BASE = $Matches[1]
+    $VER_NUM  = "$VER_BASE.0"
+    if ($Matches[2]) {
+        $preParts = ($Matches[2] -split '[-.]+') | Where-Object { $_ } | ForEach-Object { $_.Substring(0,1).ToUpper() + $_.Substring(1).ToLower() }
+        $VER_PRE_SPACE = ($preParts -join ' ')
+        $VER_PRE_DASH  = ($preParts -join '-')
+        $APP_DISPLAY_VER = "Knit v$VER_BASE $VER_PRE_SPACE"
+        $APP_FILE_BASE   = "Knit-v$VER_BASE-$VER_PRE_DASH-Setup"
+    } else {
+        $APP_DISPLAY_VER = "Knit v$VER_BASE"
+        $APP_FILE_BASE   = "Knit-v$VER_BASE-Setup"
+    }
+} else {
+    $VER_NUM         = '1.0.1.0'
+    $APP_DISPLAY_VER = "Knit v$PKG_VER"
+    $APP_FILE_BASE   = "Knit-v$PKG_VER-Setup"
+}
+Write-Host "Building $APP_DISPLAY_VER ($APP_FILE_BASE.exe)..."
+
 $ISCC = @(
     $env:KNIT_ISCC,
     'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
@@ -141,10 +163,10 @@ foreach ($f in $scrcpyFiles) {
 $stagedMb = [Math]::Round(((Get-ChildItem $STAGE -Recurse -File | Measure-Object Length -Sum).Sum / 1MB), 2)
 Write-Host "Staged Open-Source payload: $stagedMb MB (pre-compression; zero obfuscation)"
 
-Write-Host '[4/4] Building stylized Dark Sumi-e Knit-1.0-Beta-Setup.exe (LZMA2/ultra64)...'
+Write-Host "[4/4] Building stylized Dark Sumi-e $APP_FILE_BASE.exe (LZMA2/ultra64)..."
 $isccOk = $false
 for ($try = 1; $try -le 3; $try++) {
-    & $ISCC (Join-Path $ROOT 'build\KnitSetup.iss')
+    & $ISCC "/DMyAppVersion=$APP_DISPLAY_VER" "/DMyAppFileBase=$APP_FILE_BASE" "/DMyAppNumVer=$VER_NUM" (Join-Path $ROOT 'build\KnitSetup.iss')
     if ($LASTEXITCODE -eq 0) { $isccOk = $true; break }
     if ($try -lt 3) {
         Write-Host "ISCC hit transient file lock (attempt $try/3) — retrying in 2s..."
@@ -153,7 +175,7 @@ for ($try = 1; $try -le 3; $try++) {
 }
 if (-not $isccOk) { throw 'ISCC compilation failed!' }
 
-$setupExe = Join-Path $DIST 'Knit-1.0-Beta-Setup.exe'
+$setupExe = Join-Path $DIST "$APP_FILE_BASE.exe"
 $setupMb = [Math]::Round((Get-Item $setupExe).Length / 1MB, 2)
 $setupSha = (Get-FileHash $setupExe -Algorithm SHA256).Hash
 Write-Host ''

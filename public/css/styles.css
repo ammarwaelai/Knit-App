@@ -1775,7 +1775,7 @@ body.pip-mode .phone-screen-wrap canvas {
   .dock-btn.active svg { color: var(--crimson); transform: translateY(-1px); }
 }
 
-/* ==================== APP INFO VIEW (KNIT 1.0 BETA — SUMI-E HERO) ==================== */
+/* ==================== APP INFO VIEW (KNIT v1.0.1 BETA — SUMI-E HERO) ==================== */
 .about-stage {
   max-width: 720px; margin: 18px auto 24px;
   display: flex; align-items: center; justify-content: center;

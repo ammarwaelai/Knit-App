@@ -4502,7 +4502,7 @@ namespace NexusWinBridge
                     g.DrawString("Connect your phone to go live", subFont, dimBrush, new RectangleF(0, 618, CAM_W, 52), sf);
 
                     // 9. Dark glass status pill badge
-                    int pillW = 420, pillH = 52;
+                    int pillW = 468, pillH = 52;
                     int pillX = (CAM_W - pillW) / 2, pillY = 708;
                     using (var pillPath = CreateRoundedRectPath(pillX, pillY, pillW, pillH, 26))
                     using (var pillFill = new SolidBrush(Color.FromArgb(215, 24, 18, 19)))
@@ -4514,7 +4514,7 @@ namespace NexusWinBridge
                         g.DrawPath(pillBorder, pillPath);
                         g.FillEllipse(dotGlow, pillX + 24, pillY + 15, 22, 22);
                         g.FillEllipse(dotBrush, pillX + 29, pillY + 20, 12, 12);
-                        g.DrawString("STANDBY   •   KNIT 1.0 BETA", pillFont, pillTextBrush, new RectangleF(pillX + 38, pillY + 1, pillW - 44, pillH), sf);
+                        g.DrawString("STANDBY   •   KNIT v1.0.1 BETA", pillFont, pillTextBrush, new RectangleF(pillX + 38, pillY + 1, pillW - 44, pillH), sf);
                     }
                 }
             }

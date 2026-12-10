@@ -1,6 +1,14 @@
-; Knit 1.0 Beta — Stylized Dark Sumi-e All-In-One Administrator Installer (Inno Setup 6.7+)
+; Knit — Stylized Dark Sumi-e All-In-One Administrator Installer (Inno Setup 6.7+)
 #define MyAppName "Knit"
-#define MyAppVersion "Knit 1.0 Beta"
+#ifndef MyAppVersion
+  #define MyAppVersion "Knit v1.0.1 Beta"
+#endif
+#ifndef MyAppFileBase
+  #define MyAppFileBase "Knit-v1.0.1-Beta-Setup"
+#endif
+#ifndef MyAppNumVer
+  #define MyAppNumVer "1.0.1.0"
+#endif
 #define MyAppPublisher "Ammar Wael"
 #define MyAppURL "https://github.com/ammarwaelai/Knit-App"
 #define MyAppExeName "Knit.exe"
@@ -24,15 +32,15 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=Knit-1.0-Beta-Setup
+OutputBaseFilename={#MyAppFileBase}
 SetupIconFile=assets\knit.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppVersion}
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion={#MyAppNumVer}
 VersionInfoProductName={#MyAppName}
-VersionInfoProductVersion=1.0.0.0
+VersionInfoProductVersion={#MyAppNumVer}
 VersionInfoProductTextVersion={#MyAppVersion}
-VersionInfoDescription=Knit 1.0 Beta Installer
+VersionInfoDescription={#MyAppVersion} Installer
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoCopyright=Copyright (c) Ammar Wael — Made In Egypt
 
@@ -58,13 +66,13 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-SetupWindowTitle=Knit 1.0 Beta — Setup
-WelcomeLabel1=Welcome to Knit 1.0 Beta
-WelcomeLabel2=This installer will set up Knit 1.0 Beta on your Windows PC — including everything needed out of the box:%n%n  • Zero-USB Wi-Fi Auto-Connect for Android%n  • Screen-Off 1080p Live Phone Camera & Windows Virtual Webcam%n  • Live Discord Sync, Media Hub, PC Remote & Phone Mirror%n  • Automatic Firewall & Virtual Camera Registration%n%nClick Next to begin installation.
-FinishedHeadingLabel=Knit 1.0 Beta is Ready!
+SetupWindowTitle={#MyAppVersion} — Setup
+WelcomeLabel1=Welcome to {#MyAppVersion}
+WelcomeLabel2=This installer will set up {#MyAppVersion} on your Windows PC — including everything needed out of the box:%n%n  • Zero-USB Wi-Fi Auto-Connect for Android%n  • Screen-Off 1080p Live Phone Camera & Windows Virtual Webcam%n  • Live Discord Sync, Media Hub, PC Remote & Phone Mirror%n  • Automatic Firewall & Virtual Camera Registration%n%nClick Next to begin installation.
+FinishedHeadingLabel={#MyAppVersion} is Ready!
 FinishedLabelNoIcons=Knit has been installed and configured on your PC. Open the Knit app on your Android phone on the same Wi-Fi to connect automatically.
 FinishedLabel=Knit has been installed and configured on your PC. Open the Knit app on your Android phone on the same Wi-Fi to connect automatically.
-BeveledLabel=Knit 1.0 Beta  •  By Ammar Wael  •  Made In Egypt
+BeveledLabel={#MyAppVersion}  •  By Ammar Wael  •  Made In Egypt
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

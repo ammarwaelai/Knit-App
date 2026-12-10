@@ -273,11 +273,16 @@
       return 'avc1.42E01E';
     }
 
+    let lastResetAt = 0;
     function initDec(codec) {
       try { dec?.close(); } catch {}
       decCodec = codec;
       dec = new VideoDecoder({
         output: (f) => {
+          if (dec && dec.decodeQueueSize > 1) {
+            f.close();
+            return;
+          }
           onVideoSize(f.displayWidth, f.displayHeight);
           ctx.drawImage(f, 0, 0);
           f.close();
@@ -320,10 +325,14 @@
         payload.set(data, cfgChunk.length);
       }
       // NEVER silently drop a single H.264 delta (P) frame — dropping any P-frame corrupts all subsequent frames
-      // into green macroblocks until the next IDR keyframe! Only reset cleanly on an extreme stall (>24 queued frames).
-      if (!isKey && dec.decodeQueueSize > 24) {
+      // into green macroblocks until the next IDR keyframe! Reset cleanly on a decode stall (>10 queued frames).
+      if (!isKey && dec.decodeQueueSize > 10) {
         needKey = true;
-        wsSend({ type: 'android_reset_video' });
+        const now = Date.now();
+        if (now - lastResetAt > 1200) {
+          lastResetAt = now;
+          wsSend({ type: 'android_reset_video' });
+        }
         return;
       }
       try {

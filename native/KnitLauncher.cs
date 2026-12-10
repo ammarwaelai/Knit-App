@@ -16,13 +16,13 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Knit")]
-[assembly: AssemblyDescription("Knit 1.0 Beta — Smart PC & Phone Control Suite")]
+[assembly: AssemblyDescription("Knit v1.0.1 Beta — Smart PC & Phone Control Suite")]
 [assembly: AssemblyProduct("Knit")]
 [assembly: AssemblyCompany("Ammar Wael")]
 [assembly: AssemblyCopyright("Copyright (c) Ammar Wael — Made In Egypt")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("Knit 1.0 Beta")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("Knit v1.0.1 Beta")]
 
 namespace KnitDesktopApp
 {
@@ -453,7 +453,7 @@ namespace KnitDesktopApp
             };
             var verLbl = new Label
             {
-                Text = "KNIT 1.0 BETA",
+                Text = "KNIT v1.0.1 BETA",
                 ForeColor = Color.FromArgb(232, 62, 72),
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 AutoSize = false,
@@ -826,8 +826,8 @@ namespace KnitDesktopApp
             {
                 _splashStatus.Text = "Microsoft Edge WebView2 Runtime is required.\nPlease re-run Knit Setup to install it automatically.";
                 MessageBox.Show(
-                    "Knit requires the Microsoft Edge WebView2 Runtime (built into Windows 11 & Windows 10).\n\nPlease run Knit-1.0-Beta-Setup.exe to install it automatically.",
-                    "Knit 1.0 Beta",
+                    "Knit requires the Microsoft Edge WebView2 Runtime (built into Windows 11 & Windows 10).\n\nPlease run Knit-v1.0.1-Beta-Setup.exe to install it automatically.",
+                    "Knit v1.0.1 Beta",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
                 );
@@ -957,8 +957,8 @@ namespace KnitDesktopApp
             try
             {
                 string tip = ready
-                    ? "Knit 1.0 Beta — Engine Live (Ready for Phone)"
-                    : "Knit 1.0 Beta — Starting engine...";
+                    ? "Knit v1.0.1 Beta — Engine Live (Ready for Phone)"
+                    : "Knit v1.0.1 Beta — Starting engine...";
                 string itemTxt = ready
                     ? "● Engine Live (Ready for Phone)"
                     : "○ Starting Knit Engine...";
@@ -1315,7 +1315,7 @@ namespace KnitDesktopApp
                 _tray = new NotifyIcon
                 {
                     Icon = NativeWin32.LoadSharpTrayIcon(_appDir),
-                    Text = "Knit 1.0 Beta — Starting engine...",
+                    Text = "Knit v1.0.1 Beta — Starting engine...",
                     Visible = true,
                     ContextMenuStrip = menu
                 };

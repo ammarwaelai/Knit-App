@@ -90,7 +90,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Knit 1.0 Beta — Native Android Companion App.
+ * Knit — Native Android Companion App.
  * - Auto-Keep-Screen-Awake (FLAG_KEEP_SCREEN_ON)
  * - Smart Multi-PC LAN Auto-Discovery & PC Device Selector (UDP 7779)
  * - Native Landscape Auto-Rotation for PC Remote Fullscreen
@@ -1747,6 +1747,14 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
         evalJs("try{window.__onKnitNativeCamStatus&&window.__onKnitNativeCamStatus(" + JSONObject.quote(json) + ");}catch(e){}");
     }
 
+    private String getAppVersionLabel() {
+        try {
+            String vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (vn != null && !vn.trim().isEmpty()) return vn.trim();
+        } catch (Throwable ignored) {}
+        return "Knit v1.0.1 Beta";
+    }
+
     private boolean isSelectorArabic() {
         return "ar".equalsIgnoreCase(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_SELECTOR_LANG, "en"));
     }
@@ -1762,6 +1770,10 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
                 || (savedTailscaleUrl != null && !savedTailscaleUrl.isEmpty());
         String remotePcLabel = (savedTunnelHost != null && !savedTunnelHost.isEmpty()) ? savedTunnelHost : "";
         String safeMsg = statusMsg.replace("<", "&lt;").replace(">", "&gt;");
+        String verRaw = getAppVersionLabel();
+        String safeVerBadge = verRaw
+                .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("Knit", "KNIT").replace("Beta", "BETA");
         String html = "<!doctype html><html lang='" + savedLang + "' dir='" + ("ar".equals(savedLang) ? "rtl" : "ltr") + "'><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>"
                 + "<style>"
@@ -1774,7 +1786,7 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
                 + ".lang-btn svg{width:14px;height:14px;color:#ff8e97;flex-shrink:0;}"
                 + ".logo{width:62px;height:62px;margin:0 auto 10px;border-radius:17px;background:linear-gradient(145deg,#19161b,#0e0c10);border:1px solid rgba(232,59,74,0.38);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(232,59,74,0.26);}"
                 + "h1{font-size:25px;font-weight:800;letter-spacing:0.5px;margin-bottom:2px;}"
-                + ".ver{font-size:11px;color:#e83b4a;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:13px;}"
+                + ".ver{font-size:11px;color:#e83b4a;font-weight:700;letter-spacing:1.2px;margin-bottom:13px;}"
                 + ".pulse-row{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:#d6d0c7;}"
                 + ".dot{width:9px;height:9px;border-radius:50%;background:#e83b4a;box-shadow:0 0 12px #e83b4a;animation:p 1.2s infinite ease-in-out;flex-shrink:0;}"
                 + "@keyframes p{0%,100%{transform:scale(0.85);opacity:.55}50%{transform:scale(1.2);opacity:1}}"
@@ -1822,7 +1834,7 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
                 + "  <span id='lang-lbl'>عربي</span>"
                 + "</button>"
                 + "<div class='logo'><svg width='38' height='38' viewBox='0 0 128 128'><circle cx='64' cy='64' r='44' fill='#E83B4A'/><path d='M42 32 L42 96 M44 64 L84 34 M56 56 L88 94' stroke='#FFFDF8' stroke-width='13' stroke-linecap='round' fill='none'/></svg></div>"
-                + "<h1 dir='ltr'>Knit</h1><div class='ver' dir='ltr'>Knit 1.0 Beta</div>"
+                + "<h1 dir='ltr'>Knit</h1><div class='ver' dir='ltr'>" + safeVerBadge + "</div>"
                 + "<div class='pulse-row'><span class='dot'></span><span id='st'>" + safeMsg + "</span></div>"
                 + "<div id='pair-box' class='pair-box'>"
                 + "  <div class='pair-title' id='pair-title'></div>"
@@ -2049,7 +2061,7 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "Knit 1.0 Beta";
+            return getAppVersionLabel();
         }
 
         @JavascriptInterface

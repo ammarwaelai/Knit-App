@@ -22,7 +22,7 @@ What you expected to happen.
 ### Environment
 - **Windows Version**: (e.g., Windows 10 22H2 / Windows 11 24H2)
 - **Android Phone Model & Version**: (e.g., Samsung Galaxy S23 / Android 14)
-- **Knit Version**: (e.g., Knit 1.0 Beta)
+- **Knit Version**: (e.g., Knit v1.0.1 Beta)
 - **Connection Type**: (Local Wi-Fi / USB Cable / Cloudflare Tunnel / Tailscale)
 
 ### Screenshots or Logs
