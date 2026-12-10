@@ -113,7 +113,7 @@ flowchart LR
 | **9** | **عزل كامل لنفق الإنترنت (Cloudflare Tunnel)** | أي طلب فيه أي هيدر بروكسي (`CF-Connecting-IP`, `CF-Ray`, `X-Forwarded-For`, `CDN-Loop`, `Forwarded`... إلخ) **ممنوع تماماً (`403`)** من الموافقة على أجهزة جديدة، تغيير PIN أو التوكن، تشغيل ويندوز التلقائي، تثبيت الكاميرا، بيانات Discord OAuth، ونقل الملفات 100% — وكمان الـ PIN عمره ما بيتبعت لعميل غير محلي. |
 | **10** | **صد تخمين الـ PIN + قفل شامل (Circuit Breaker)** | سياسة 6–8 أرقام للـ PIN + حظر لكل IP بعد 5 محاولات (15 دقيقة) + **قفل عام شامل** بعد 20 محاولة غلط بحيث مستحيل تخطيه حتى لو حد زوّر هيدر `CF-Connecting-IP`. |
 | **11** | **منع Path Traversal وأسماء ويندوز المحجوزة** | فحص صارم لمسارات رفع الملفات والفولدرات (`isPathInsideDir`) وتحييد `../` وأسماء ويندوز المحجوزة (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`). |
-| **12** | **صفر Shell Injection** | كل الأدوات الخارجية (`adb`, `scrcpy`, `ffmpeg`, `cloudflared`, `WinBridge.exe`) بتشتغل بـ `shell: false` وقوائم Regex صارمة وتمرير المسارات بمتغيرات بيئة (`env`) بدون حقن نصوص. |
+| **12** | **صفر Shell Injection** | كل الأدوات الخارجية (`adb`, `scrcpy`, `ffmpeg`, `cloudflared`, `WinBridge.exe`) بتشتغل بـ `shell: false` وقوائم Regex صارمة، وتوليد شهادة الـ TLS 2048-bit بيتم 100% داخل Node.js بدون تشغيل PowerShell نهائياً ([`lib/tls-cert.mjs`](./lib/tls-cert.mjs)). |
 | **13** | **حصر تحميل `cloudflared` على GitHub HTTPS فقط** | التحميل التلقائي الاختياري لـ `cloudflared.exe` محصور صارمًا على HTTPS ونطاقات `github.com` و`*.githubusercontent.com` فقط ([`lib/tunnel-manager.mjs`](./lib/tunnel-manager.mjs)). |
 | **14** | **صد SSRF و Prototype Pollution وهجمات DoS** | محلّل mDNS بيرفض أي IP عام لمنع SSRF ([`lib/adb-mdns.mjs`](./lib/adb-mdns.mjs))، وحفظ الإعدادات بيشيل `__proto__`/`constructor`/`prototype`، وحد أقصى `16 MB` لطلبات JSON (`413`)، و`24` اتصال WebSocket (`503`)، و`16` رفع متوازي. |
 | **15** | **عزل ويندوز الأصلي وقناة الكاميرا** | قناة الكاميرا (`NexusHub_VCamNV12`) مقفولة بـ `PipeSecurity` لمستخدمك الحالي فقط ([`native/WinBridge.cs`](./native/WinBridge.cs))، وWebView2 محبوس داخل `localhost:7777` فقط ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs)). |
@@ -283,7 +283,7 @@ npm run test:security
 
 | الملف | الحجم | بصمة SHA-256 |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1D173937BBEEBE86218725ECC075D48FA66F3244586843AEC4C4D766C7D17D9B` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `05779190FC4924FBEDB2FF056B4B61312D86A18279A82FFC2796266574D386FC` |
 | `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
 
 ---

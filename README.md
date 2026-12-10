@@ -111,7 +111,7 @@ flowchart LR
 | **9** | **Reverse-Proxy / Tunnel Loopback Isolation** | Detects all 9 proxy headers (`CF-Connecting-IP`, `CF-Ray`, `CF-Visitor`, `CF-IPCountry`, `CDN-Loop`, `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `Forwarded`) and **hard-blocks (`403`)** Tunnel/proxied callers from pairing approval, PIN/token rotation, Startup toggle, Virtual Camera install, Discord OAuth credentials, local AI hooks, and **100% of File Transfers** — and never exposes the PC PIN to non-local clients. |
 | **10** | **Brute-Force Lockout + Global Circuit Breaker** | Enforces 6–8 digit PIN policy, per-IP rate limiting (5 failures → 15 min lockout), **AND** a global lockout circuit breaker (20 failures / 10 min → 5 min lockout) that cannot be bypassed by rotating fake `CF-Connecting-IP` headers. |
 | **11** | **Path Traversal & Reserved Filename Defense** | File uploads normalize relative paths and enforce strict destination containment (`isPathInsideDir`), neutralizing `../`, URL-encoded traversals, and Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`). |
-| **12** | **Zero Shell Execution & Injection Defense** | All external helpers (`adb`, `scrcpy`, `ffmpeg`, `cloudflared`, `WinBridge.exe`) launch via argument arrays (`shell: false`), strict regex allowlists on serials/`ip:port`, and env-var passing for PowerShell TLS cert paths ([`lib/tls-cert.mjs`](./lib/tls-cert.mjs)). |
+| **12** | **Zero Shell Execution & Injection Defense** | All external helpers (`adb`, `scrcpy`, `ffmpeg`, `cloudflared`, `WinBridge.exe`) launch via argument arrays (`shell: false`), strict regex allowlists on serials/`ip:port`, and 100% pure-Node.js in-process X.509 v3 TLS certificate generation with zero PowerShell spawning ([`lib/tls-cert.mjs`](./lib/tls-cert.mjs)). |
 | **13** | **HTTPS GitHub-Only `cloudflared` Allowlist** | Optional `cloudflared.exe` auto-download strictly enforces HTTPS and validates every redirect against `github.com` / `*.githubusercontent.com` only ([`lib/tunnel-manager.mjs`](./lib/tunnel-manager.mjs)). |
 | **14** | **SSRF, Prototype Pollution & DoS Limits** | mDNS parser strictly rejects public IPs ([`lib/adb-mdns.mjs`](./lib/adb-mdns.mjs)); config saves strip `__proto__`/`constructor`/`prototype`; JSON payloads capped at `16 MB` (`413`), concurrent WebSockets capped at `24` (`503`), parallel uploads at `16`, and discovery caches strictly bounded. |
 | **15** | **Windows Native Sandbox & Owner-Only Pipe** | Virtual Camera NV12 named pipe (`NexusHub_VCamNV12`) enforces an owner-only `PipeSecurity` ACL ([`native/WinBridge.cs`](./native/WinBridge.cs)), and WebView2 navigation is strictly jailed to `localhost:7777` ([`native/KnitLauncher.cs`](./native/KnitLauncher.cs)). |
@@ -284,7 +284,7 @@ Every official release binary is built cleanly from this public repository with 
 
 | Release File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1D173937BBEEBE86218725ECC075D48FA66F3244586843AEC4C4D766C7D17D9B` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `05779190FC4924FBEDB2FF056B4B61312D86A18279A82FFC2796266574D386FC` |
 | `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
 
 Verify on Windows PowerShell:
