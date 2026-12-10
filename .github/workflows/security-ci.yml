@@ -37,5 +37,15 @@ jobs:
       - name: Syntax, secret & private artifact leak guard
         run: node tests/leak-guard.mjs
 
+      - name: Compile native WinBridge.exe (when Windows WinMetadata SDK is present)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (Test-Path 'C:\Windows\System32\WinMetadata\Windows.Media.winmd') {
+            npm run build-native
+          } else {
+            Write-Host 'Windows Server runner without desktop WinMetadata — running security audit in headless WinBridge mode.'
+          }
+
       - name: Run Live Automated Security Test Suite (20 checks)
         run: npm run test:security

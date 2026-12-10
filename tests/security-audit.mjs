@@ -100,6 +100,7 @@ const child = spawn(NODE_BIN, [join(TARGET_DIR, 'server.mjs')], {
     NEXUS_DISCOVERY_PORT: String(TEST_UDP_PORT),
     KNIT_DATA_DIR: TMP_DATA,
     KNIT_NO_ELEVATE: '1',
+    KNIT_HEADLESS_TEST: existsSync(join(TARGET_DIR, 'native', 'WinBridge.exe')) ? '0' : '1',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
   windowsHide: true,
