@@ -1,6 +1,6 @@
 {
   "name": "knit-app",
-  "version": "1.0.0",
+  "version": "1.0.1-beta",
   "description": "Open-source, ultra-lightweight bidirectional Windows PC ↔ Android Phone Control Suite: Remote PC, 1080p Virtual Webcam, Phone Mirror, AI Hub & Local File Transfer",
   "license": "GPL-3.0-or-later",
   "author": "Ammar Wael <https://github.com/ammarwaelai>",

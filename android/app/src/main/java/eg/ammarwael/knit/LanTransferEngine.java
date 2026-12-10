@@ -220,11 +220,14 @@ public final class LanTransferEngine {
     public static boolean isStrictLanHost(String host) {
         if (host == null) return false;
         String h = host.trim().toLowerCase(Locale.US);
-        return h.equals("localhost")
-                || h.equals("127.0.0.1")
-                || h.startsWith("192.168.")
-                || h.startsWith("10.")
-                || h.matches("^172\\.(1[6-9]|2[0-9]|3[0-1])\\..*");
+        if ("localhost".equals(h) || "127.0.0.1".equals(h)) return true;
+        if (!TlsPinning.isValidIpv4(h)) return false;
+        String[] p = h.split("\\.");
+        int a = Integer.parseInt(p[0]);
+        int b = Integer.parseInt(p[1]);
+        if (a == 10) return true;
+        if (a == 192 && b == 168) return true;
+        return a == 172 && b >= 16 && b <= 31;
     }
 
     public static String sanitizeHttpToken(String v) {

@@ -20,8 +20,8 @@
   <a href="https://github.com/ammarwaelai/Knit-App/actions/workflows/security-ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(21%2F21)" alt="حالة فحص الأمان التلقائي" />
   </a>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
-    <img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="الإصدار: Knit 1.0 Beta" />
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ammarwaelai/Knit-App?include_prereleases&style=for-the-badge&color=e83b4a&label=%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1" alt="أحدث إصدار" />
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="ويندوز 10 و 11" />
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="أندرويد 7.0+" />
@@ -31,16 +31,16 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe">
     <strong>⬇️ تحميل نسخة الكمبيوتر — Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk">
     <strong>📱 تحميل نسخة الأندرويد — Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
-    <strong>📦 الإصدارات وبصمات SHA-256</strong>
+  <a href="https://github.com/ammarwaelai/Knit-App/releases">
+    <strong>📦 الإصدارات وسجل التحديثات</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#security-architecture">
@@ -271,20 +271,20 @@ npm run test:security
 
 | الخطوة | التنفيذ |
 | :---: | :--- |
-| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وقواعد الشبكة المحلية تلقائيًا. |
-| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
+| **1. تثبيت نسخة الكمبيوتر** | حمّل وشغّل [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe) — بيثبت البرنامج وكاميرا **Knit Camera** وقواعد الشبكة المحلية تلقائيًا. |
+| **2. تثبيت نسخة الأندرويد** | حمّل وسطّب [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk) على موبايلك (يدعم أندرويد 7.0 فأحدث). |
 | **3. الاتصال على الواي فاي المحلي** | وصّل الكمبيوتر والموبايل على **نفس شبكة الواي فاي** وافتح Knit على الموبايل — هيلقط جهازك تلقائيًا، أو امسح كود الـ QR من صفحة **الإعدادات** مرة واحدة بس. |
 | **4. نقل الملفات محلياً (تجريبي)** | افتح صفحة **نقل الملفات**، اختار مجلد الحفظ، اختار ملفاتك أو مجلد كامل واضغط **ابدأ النقل** (`0 ميجا نت` — أو وصّل كابل USB لوضع **USB Turbo 4×**!). |
 | **5. التحكم من أي مكان بعيد (4G / 5G)** | افتح **الإعدادات ← التحكم عبر الإنترنت** على الكمبيوتر واضغط **تشغيل رابط الإنترنت** — احفظ أو افتح الرابط الخاص في Knit على موبايلك عشان تتحكم في كمبيوترك **حتى لو بعيد عنه بكيلومترات** من أي شبكة! |
 
-### التحقق من سلامة الملفات الرسمية (SHA-256)
+### التحقق من سلامة الملفات الرسمية (`v1.0.1-beta` SHA-256)
 
-كل ملفات الإصدارات الرسمية مبنية مباشرة من الكود المفتوح ده **بدون أي obfuscation**:
+كل ملفات الإصدارات الرسمية مبنية مباشرة من التاج المطابق لها في الكود المفتوح **بدون أي obfuscation**:
 
 | الملف | الحجم | بصمة SHA-256 |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1470FAB79D288BBFAA49495D0A961CE9C630A87D49E5713CFC47DFF9EA4BA4F2` |
-| `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `ACAE8BEA0050352DA772D1D2FCB9D91EBAC2EBEBFD4F675A9816DE65C9FB7FFA` |
+| `Knit-1.0-Beta.apk` (`v41`) | `434 KB` | `CAA7022BD13F0101846B1A2DC9C334AC533443D168E9DE42BD1DED49FDDB97E4` |
 
 ---
 

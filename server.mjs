@@ -4537,6 +4537,7 @@ httpServer.requestTimeout = 0; // Never abort huge multi-GB local Wi-Fi file tra
 httpServer.headersTimeout = 60000;
 httpServer.on('connection', (sock) => { try { sock.setNoDelay(true); } catch {} });
 httpServer.on('upgrade', handleUpgrade);
+httpServer.on('error', (err) => { console.error('[HTTP] Server error:', err?.message || err); });
 
 let httpsServer = null;
 const lanIpList = getLanIps().map((x) => x.address);
@@ -4548,6 +4549,10 @@ if (tlsCreds) {
   httpsServer.headersTimeout = 60000;
   httpsServer.on('connection', (sock) => { try { sock.setNoDelay(true); } catch {} });
   httpsServer.on('upgrade', handleUpgrade);
+  httpsServer.on('error', (err) => {
+    console.error('[HTTPS] Server error:', err?.message || err);
+    httpsServer = null;
+  });
 }
 
 // Broadcast ONLY discovery metadata (NEVER broadcast secret config.token or PIN over UDP!)

@@ -27,6 +27,9 @@ import android.graphics.RectF;
 import android.graphics.SurfaceTexture;
 import android.media.MediaScannerConnection;
 import android.media.projection.MediaProjectionManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.BatteryManager;
@@ -487,11 +490,29 @@ public final class MainActivity extends Activity implements KnitCameraService.Ui
      * the First Screen or re-scanning Wi-Fi when reopened after swiping from Recent Apps!
      * Falls back automatically to the PC Selector if the saved PC is unreachable (onReceivedError).
      */
+    private boolean isWifiConnected() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network active = cm.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            return caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private boolean tryInstantResumeActiveSession() {
         try {
             SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
             String savedWebUrl = prefs.getString(KEY_LAST_WEB_URL, "");
             if (savedWebUrl == null || savedWebUrl.isEmpty() || !isAllowedKnitUrl(savedWebUrl)) {
+                return false;
+            }
+            // If user returned home onto Wi-Fi after using an outside-home Cloudflare Tunnel,
+            // prefer automatic 0 MB local LAN discovery instead of staying stuck on Internet Tunnel!
+            if (!isPrivateLanUrl(savedWebUrl) && isWifiConnected()) {
                 return false;
             }
             String savedCert = prefs.getString(KEY_LAST_CERT, "");

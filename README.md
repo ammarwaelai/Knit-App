@@ -18,8 +18,8 @@
   <a href="https://github.com/ammarwaelai/Knit-App/actions/workflows/security-ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ammarwaelai/Knit-App/security-ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security%20CI%20(21%2F21)" alt="Security CI Status" />
   </a>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
-    <img src="https://img.shields.io/badge/Release-Knit%201.0%20Beta-e83b4a?style=for-the-badge" alt="Release: Knit 1.0 Beta" />
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ammarwaelai/Knit-App?include_prereleases&style=for-the-badge&color=e83b4a&label=Release" alt="Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
@@ -29,16 +29,16 @@
 </p>
 
 <p>
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe">
     <strong>⬇️ Download for Windows (.exe)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk">
+  <a href="https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk">
     <strong>📱 Download for Android (.apk)</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ammarwaelai/Knit-App/releases/tag/Knitapp">
-    <strong>📦 Releases &amp; SHA-256</strong>
+  <a href="https://github.com/ammarwaelai/Knit-App/releases">
+    <strong>📦 Releases &amp; Changelog</strong>
   </a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#security-architecture">
@@ -272,20 +272,20 @@ Read the full threat model and private vulnerability reporting guidelines in [`S
 
 | Step | Action |
 | :---: | :--- |
-| **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local-LAN-only firewall rules. |
-| **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/download/Knitapp/Knit-1.0-Beta.apk) on your Android phone (Android 7.0+). |
+| **1. Install on PC** | Download and run [`Knit-1.0-Beta-Setup.exe`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta-Setup.exe). It automatically configures **Knit**, **Knit Camera** (Virtual Webcam), and local-LAN-only firewall rules. |
+| **2. Install on Android** | Download and install [`Knit-1.0-Beta.apk`](https://github.com/ammarwaelai/Knit-App/releases/latest/download/Knit-1.0-Beta.apk) on your Android phone (Android 7.0+). |
 | **3. Connect on Local Wi-Fi** | Connect both devices to the **same Wi-Fi network** and open Knit on your phone — it auto-discovers your PC, or scan the QR code inside **Settings** once. |
 | **4. Transfer Files Locally (Experimental)** | Open the **Files** tab on PC or Phone, choose your save folder, pick files or a full folder, and tap **Start Transfer** (`0 MB` Internet — or plug in a USB cable for **USB Turbo 4×**!). |
 | **5. Control From Kilometers Away (4G / 5G)** | Open **Settings → Remote Control Over Internet** on your PC and click **Start Internet Link** — open or save the private link in Knit on your phone to control your PC from **anywhere in the world** over mobile data or any Wi-Fi! |
 
-### Verify Official Release Integrity (SHA-256)
+### Verify Official Release Integrity (`v1.0.1-beta` SHA-256)
 
-Every official release binary is built cleanly from this public repository with **zero obfuscation**:
+Every official release binary is built cleanly from its matching immutable Git tag with **zero obfuscation**:
 
 | Release File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `1470FAB79D288BBFAA49495D0A961CE9C630A87D49E5713CFC47DFF9EA4BA4F2` |
-| `Knit-1.0-Beta.apk` (`v40`) | `434 KB` | `A594105625239C8463F2EF09AB533F8C39D79F0FFBA5A385D861E5C8567212B4` |
+| `Knit-1.0-Beta-Setup.exe` | `77.82 MB` | `ACAE8BEA0050352DA772D1D2FCB9D91EBAC2EBEBFD4F675A9816DE65C9FB7FFA` |
+| `Knit-1.0-Beta.apk` (`v41`) | `434 KB` | `CAA7022BD13F0101846B1A2DC9C334AC533443D168E9DE42BD1DED49FDDB97E4` |
 
 Verify on Windows PowerShell:
 ```powershell
