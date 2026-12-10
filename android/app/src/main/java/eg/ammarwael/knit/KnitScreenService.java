@@ -362,7 +362,7 @@ public final class KnitScreenService extends Service {
     }
 
     private int[] computeTargetDims(int rawW, int rawH, int maxSizeCap) {
-        int cap = Math.min(Math.max(720, maxSizeCap), 1280);
+        int cap = Math.min(Math.max(720, maxSizeCap), 1440);
         int maxDim = Math.max(rawW, rawH);
         double scale = maxDim > cap ? (cap / (double) maxDim) : 1.0;
         int w = Math.max(320, ((int) Math.round(rawW * scale) / 16) * 16);
@@ -373,7 +373,8 @@ public final class KnitScreenService extends Service {
     private boolean tryConfigureEncoder(int w, int h, int fps, boolean strictBaseline, boolean noBFrames) {
         MediaCodec enc = null;
         try {
-            int bitrate = Math.max(w, h) >= 1200 ? 3_200_000 : 2_200_000;
+            int longSide = Math.max(w, h);
+            int bitrate = longSide >= 1200 ? 5_000_000 : (longSide >= 960 ? 3_500_000 : 2_200_000);
             MediaFormat fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h);
             fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
             fmt.setInteger(MediaFormat.KEY_BIT_RATE, bitrate);
@@ -856,7 +857,7 @@ public final class KnitScreenService extends Service {
         // before calling getMediaProjection() (mandatory on Android 14/15/16)!
         stopScreenMirror(false, false);
         try {
-            configuredMaxSize = Math.min(Math.max(720, maxSize), 1280);
+            configuredMaxSize = Math.min(Math.max(720, maxSize), 1440);
             configuredFps = Math.max(15, Math.min(60, fps));
 
             DisplayMetrics dm = readRealDisplayMetrics();

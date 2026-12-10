@@ -1197,6 +1197,7 @@ function connectWs() {
 async function loadInitialInfo() {
   try {
     const info = await api('/api/info');
+    if (info.perfProfile) applyPcPerfProfile(info.perfProfile);
     if (info.settings) applySettingsFromServer(info.settings);
     if (info.aiAlerts) renderAiAlertsUi(info.aiAlerts);
     if (info.phoneBattery) applyPhoneBatteryUi(info.phoneBattery);
@@ -5437,16 +5438,72 @@ let h264Ts = 0;
 let h264Codec = '';
 let h264NeedKey = true;
 let h264LastResetAt = 0;
+let h264StallTimes = [];
+let pcServerPerfTier = 'high';
+let runtimeSlowMirror = false;
+let _cachedWeakGpu = null;
 let phoneFpsFrames = 0;
 let phoneFpsTick = performance.now();
+
+function detectClientGpuIsWeak() {
+  if (_cachedWeakGpu !== null) return _cachedWeakGpu;
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) { _cachedWeakGpu = true; return true; }
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
+    const weakRe = /swiftshader|microsoft basic render|llvmpipe|software\s*(adapter|rasterizer)|hd graphics\s*[234]000\b|geforce\s*gt\s*[2456][12]0|geforce\s*[2345]10|radeon\s*hd\s*[456]\d{3}/i;
+    _cachedWeakGpu = weakRe.test(renderer);
+    try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+    return _cachedWeakGpu;
+  } catch {
+    _cachedWeakGpu = false;
+    return false;
+  }
+}
+
+function applyPcPerfProfile(profile) {
+  if (!profile || !profile.tier) return;
+  if (profile.tier === 'low' || profile.tier === 'medium' || profile.tier === 'high') {
+    pcServerPerfTier = profile.tier;
+  }
+  // On genuinely weak legacy PCs, default UI Eco Mode ON automatically if user never explicitly chose one
+  if (!isMobileDevice && localStorage.getItem('nexus_eco') === null && getAutoMirrorTier() === 'low') {
+    ecoMode = true;
+    applyEcoUi();
+  }
+}
+
+function getAutoMirrorTier() {
+  let tier = pcServerPerfTier || 'high';
+  if (detectClientGpuIsWeak()) tier = 'low';
+  if (runtimeSlowMirror) {
+    tier = tier === 'high' ? 'medium' : 'low';
+  }
+  return tier;
+}
+
+function getAutoMirrorStreamParams() {
+  const tier = getAutoMirrorTier();
+  if (tier === 'low') {
+    return { tier, maxSize: 720, maxFps: 30, fps: 24, bitRate: 2200000 };
+  }
+  if (tier === 'medium') {
+    return { tier, maxSize: 1080, maxFps: 60, fps: 30, bitRate: 6000000 };
+  }
+  // Strong / modern PCs ALWAYS get ultra-crisp 1440p 60fps 10 Mbps regardless of UI Eco Mode!
+  return { tier: 'high', maxSize: 1440, maxFps: 60, fps: 45, bitRate: 10000000 };
+}
 
 function initAndroidH264Decoder(codec) {
   try { h264Decoder?.close(); } catch {}
   h264Codec = codec;
   h264Decoder = new VideoDecoder({
     output: (frame) => {
-      // Skip redundant software Canvas2D blits on stale frames when a weak CPU falls behind
-      if (h264Decoder && h264Decoder.decodeQueueSize > 1) {
+      // Skip redundant software Canvas2D blits ONLY when genuinely falling behind (>3 queued frames)
+      // so fast Wi-Fi 60fps bursts NEVER drop frames while weak CPUs stay responsive!
+      if (h264Decoder && h264Decoder.decodeQueueSize > 3) {
         frame.close();
         return;
       }
@@ -5514,6 +5571,9 @@ function decodeAndroidH264(flags, data) {
   if (!isKey && h264Decoder.decodeQueueSize > 10) {
     h264NeedKey = true;
     const now = Date.now();
+    h264StallTimes = h264StallTimes.filter((ts) => now - ts < 12000);
+    h264StallTimes.push(now);
+    if (h264StallTimes.length >= 3) runtimeSlowMirror = true;
     if (now - h264LastResetAt > 1200) {
       h264LastResetAt = now;
       wsSend({ type: 'android_reset_video' });
@@ -5967,12 +6027,13 @@ $('btn-android-start').onclick = async () => {
     wsSend({ type: 'sub_phone_audio', enabled: phoneAudioEnabled });
     const serial = $('sel-android-dev').value || undefined;
     toast(t('toastMirrorStarting'));
+    const autoParams = getAutoMirrorStreamParams();
     const r = await api('/api/android/stream/start', 'POST', {
       serial,
-      maxSize: ecoMode ? 720 : 1280,
-      maxFps: ecoMode ? 24 : 60,
-      fps: ecoMode ? 24 : 30,
-      bitRate: ecoMode ? 2000000 : 6000000,
+      maxSize: autoParams.maxSize,
+      maxFps: autoParams.maxFps,
+      fps: autoParams.fps,
+      bitRate: autoParams.bitRate,
       audio: phoneAudioEnabled,
     });
     $('btn-android-start').classList.add('hidden');

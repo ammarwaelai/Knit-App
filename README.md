@@ -284,8 +284,8 @@ Every official release binary is built cleanly from its matching immutable Git t
 
 | Release File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `Knit-v1.0.1-Beta-Setup.exe` | `77.82 MB` | `23B22EA86349C875E1AF6FCE2B20F5822A88342DA983DEBCA21FB35EBD1A5D8E` |
-| `Knit-v1.0.1-Beta.apk` (`v42`) | `438 KB` | `33B99D34CBCA0EA8411AD09B66572FEDE347EC3DF9E59100F3D425197B97AC4F` |
+| `Knit-v1.0.1-Beta-Setup.exe` | `77.82 MB` | `8D3115D301F180F801FE0C2AB410C85CFE850963F543E89E21CC99159AD0D50E` |
+| `Knit-v1.0.1-Beta.apk` (`v43`) | `438 KB` | `D061BDAD24789A845C42EAAE61DC5BA1A4E59C5CA77E9D1C10D45669072BAECF` |
 
 Verify on Windows PowerShell:
 ```powershell

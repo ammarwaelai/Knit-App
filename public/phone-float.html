@@ -279,7 +279,7 @@
       decCodec = codec;
       dec = new VideoDecoder({
         output: (f) => {
-          if (dec && dec.decodeQueueSize > 1) {
+          if (dec && dec.decodeQueueSize > 3) {
             f.close();
             return;
           }

@@ -26,6 +26,33 @@ import { LanDiscovery } from './lib/lan-discovery.mjs';
 
 const FFMPEG_BIN = findBundledTool('ffmpeg.exe', 'ffmpeg/ffmpeg.exe') || 'ffmpeg';
 
+function detectPcPerfProfile() {
+  try {
+    const cpus = os.cpus() || [];
+    const threads = cpus.length || 4;
+    const model = String(cpus[0]?.model || '').trim();
+    const speedMhz = Number(cpus[0]?.speed || 0);
+    const ramGB = Math.round((os.totalmem() || 0) / (1024 * 1024 * 1024));
+    // Matches legacy 1st–5th gen Intel Core (e.g. i3-350M, i3-2350M, i5-4200U), Pentium/Celeron/Atom, old AMD A/E/FX
+    // while NEVER matching modern 10th–15th gen (e.g. i5-1135G7, i5-13400F) or Ryzen!
+    const legacyCpu =
+      /\b(pentium|celeron|atom|athlon|sempron|core\(tm\)\s*2)\b/i.test(model) ||
+      /\bi[357]-[2-9]\d{2}[a-z]*\b/i.test(model) ||
+      /\bi[357]-[2345]\d{3}[a-z]*\b/i.test(model) ||
+      /\bAMD\s+(A[468]|E[12]|FX)-/i.test(model);
+    let tier = 'high';
+    if (threads <= 2 || ramGB <= 4 || (threads <= 4 && (legacyCpu || (speedMhz > 0 && speedMhz < 2450)))) {
+      tier = 'low';
+    } else if (threads <= 4 || ramGB <= 6 || legacyCpu) {
+      tier = 'medium';
+    }
+    return { tier, threads, ramGB };
+  } catch {
+    return { tier: 'high', threads: 8, ramGB: 16 };
+  }
+}
+const PC_PERF_PROFILE = detectPcPerfProfile();
+
 let _cachedPicturesDir = null;
 function expandWinEnv(rawPath) {
   return String(rawPath || '').replace(/%([^%]+)%/g, (_, key) => {
@@ -1980,6 +2007,7 @@ async function handleHttp(req, res) {
           camera: getCameraStatePayload(),
           language: config.language,
           settings: getPublicSettings(),
+          perfProfile: PC_PERF_PROFILE,
           aiAlerts: aiAlertManager.getState(),
           phoneBattery: getPhoneBatteryPayload(),
         });
