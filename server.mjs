@@ -143,7 +143,8 @@ function isPathInsideDir(baseDir, candidatePath) {
   const target = resolve(candidatePath);
   const rootCmp = process.platform === 'win32' ? root.toLowerCase() : root;
   const targetCmp = process.platform === 'win32' ? target.toLowerCase() : target;
-  return targetCmp === rootCmp || targetCmp.startsWith(rootCmp + sep);
+  const prefix = rootCmp.endsWith(sep) ? rootCmp : (rootCmp + sep);
+  return targetCmp === rootCmp || targetCmp.startsWith(prefix);
 }
 
 function pickUniqueDestPath(dir, rawName) {
@@ -2592,7 +2593,7 @@ async function handleHttp(req, res) {
         }
 
         if (!isPathInsideDir(destDir, fullPath)) {
-          return jsonResp(res, 403, { error: 'Invalid destination path' });
+          return jsonResp(res, 400, { error: 'Invalid destination path' });
         }
         const partPath = `${fullPath}.knitpart`;
         try {
@@ -2914,7 +2915,7 @@ async function handleHttp(req, res) {
         }
         if (!isPathInsideDir(destDir, fullPath)) {
           req.resume();
-          return jsonResp(res, 403, { error: 'Invalid destination path' });
+          return jsonResp(res, 400, { error: 'Invalid destination path' });
         }
         const partPath = `${fullPath}.knitpart`;
         const upTrackKey = 'up1:' + crypto.randomBytes(6).toString('hex');
@@ -3677,7 +3678,7 @@ async function handleHttp(req, res) {
   }
   const publicRoot = resolve(PUBLIC_DIR);
   let filePath = resolve(publicRoot, '.' + relPath);
-  const isInsidePublic = filePath === publicRoot || filePath.startsWith(publicRoot + sep);
+  const isInsidePublic = isPathInsideDir(publicRoot, filePath);
   let validFile = false;
   if (isInsidePublic && existsSync(filePath)) {
     try { validFile = statSync(filePath).isFile(); } catch {}
