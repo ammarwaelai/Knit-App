@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Knit</string>
+    <string name="notif_cam_channel">Knit Live Camera</string>
+    <string name="notif_cam_title">Knit Live Camera Active</string>
+    <string name="notif_cam_text">Streaming hardware H.264 to PC &amp; Discord — safe to lock screen.</string>
+    <string name="notif_screen_channel">Knit Screen Mirror</string>
+    <string name="notif_screen_title">Knit Screen Mirror Active</string>
+    <string name="notif_screen_text">Mirroring phone display wirelessly to Knit PC.</string>
+    <string name="notif_link_channel">Knit Background Connection</string>
+    <string name="notif_link_title">Knit Connected</string>
+    <string name="notif_ai_channel">Knit AI Alerts</string>
+</resources>

@@ -1,0 +1,30 @@
+{
+  "name": "Knit — Smart PC ↔ Phone Control Suite",
+  "short_name": "Knit",
+  "description": "Ultra-lightweight bidirectional remote desktop, phone mirroring, live phone camera, media & Discord hub, and live Antigravity monitor.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0c0b",
+  "theme_color": "#0f0c0b",
+  "icons": [
+    {
+      "src": "/knit-icon.png?v=knit1beta",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/knit-icon-512.png?v=knit1beta",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg?v=knit1beta",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0c0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Knit — Smart PC ↔ Phone Control Suite</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/knit-icon.png?v=knit1beta" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=knit1beta" />
+  <link rel="shortcut icon" href="/favicon.ico?v=knit1beta" />
+  <link rel="apple-touch-icon" href="/knit-icon.png?v=knit1beta" />
+  <link rel="manifest" href="/manifest.webmanifest?v=knit1beta" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Interactive Sumi-e Ink Wash & Crimson Calligraphy Canvas Background -->
+  <canvas id="sumie-bg" class="sumie-canvas" aria-hidden="true"></canvas>
+  <div class="washi-vignette" aria-hidden="true"></div>
+
+  <!-- Front Camera Soft Ring Light & OLED Battery Saver Overlay -->
+  <div id="ring-light" class="ring-light-overlay"></div>
+  <div id="oled-dim" class="oled-dim">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#94a3b8" data-i18n="camOledTitle">بث الكاميرا شغال الآن</div>
+      <div style="font-size:12px;margin-top:8px;color:#64748b" data-i18n="camOledHint">اضغط مرتين في أي مكان لإضاءة الشاشة</div>
+    </div>
+  </div>
+
+  <!-- Dynamic Island Toast (Crimson Seal Ink Pill) -->
+  <div id="toast" class="toast-island"><span class="toast-dot"></span><span id="toast-msg">Ready</span></div>
+
+  <!-- 1-Tap Device Pairing & Incoming Wi-Fi File Transfer Approval Stack (PC Desktop Only) -->
+  <div class="pair-req-stack">
+    <div id="pair-req-stack" class="req-sub-stack" aria-live="assertive"></div>
+    <div id="ft-approval-stack" class="req-sub-stack" aria-live="assertive"></div>
+  </div>
+
+  <!-- Live In-App AI Notification Stack (Task Done / Permissions / Multi-Choice Questions) -->
+  <div id="ai-alert-stack" class="ai-alert-stack" aria-live="polite"></div>
+
+  <!-- Effortless Security Unlock Overlay (Shown ONLY when browser/client is not paired yet) -->
+  <div id="auth-lock-overlay" class="onb-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-lock-title">
+    <div class="onb-card auth-lock-card" style="max-width:410px">
+      <div class="onb-top">
+        <div class="onb-brand">
+          <img src="/icon.svg" alt="Knit" class="onb-logo" />
+          <div style="min-width:0">
+            <div style="font-size:15px;font-weight:800;line-height:1.15;color:#fff">Knit</div>
+            <div style="font-size:11.5px;color:rgba(245,237,224,0.72);margin-top:2px" data-i18n="authLockSub">حماية الاتصال المحلي والإنترنت</div>
+          </div>
+        </div>
+        <span class="badge" style="background:rgba(220,38,52,0.16);border-color:rgba(235,62,74,0.45);color:#ff9aa2">LOCKED</span>
+      </div>
+      <h2 id="auth-lock-title" class="onb-title" style="font-size:21px;margin-bottom:8px" data-i18n="authLockTitle">أدخل رمز PIN للاتصال</h2>
+      <p class="onb-lead" style="margin-bottom:14px;font-size:13px" data-i18n="authLockLead">للحماية القصوى، اكتب رمز الـ 6 أرقام من إعدادات Knit على الكمبيوتر — أو اطلب موافقة بضغطة واحدة من شاشة الكمبيوتر.</p>
+      <div class="auth-pin-row">
+        <input id="inp-auth-pin" class="text-input auth-pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="12" dir="ltr" data-i18n-placeholder="pinPlaceholder" placeholder="أدخل رمز PIN (6 أرقام)" />
+        <button type="button" id="btn-auth-unlock" class="onb-btn primary auth-unlock-btn" data-i18n="pinUnlock">دخول</button>
+      </div>
+      <button type="button" id="btn-auth-req-pair" class="onb-btn secondary auth-pair-btn hidden" data-i18n="authReqPairBtn">طلب موافقة بضغطة واحدة على الكمبيوتر</button>
+      <div id="auth-lock-status" class="auth-lock-status hidden"></div>
+    </div>
+  </div>
+
+  <!-- First-Run PC Attention Overlay (Shown once on first desktop launch while Knit engine loads in background) -->
+  <div id="discord-onboarding-overlay" class="onb-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div id="onb-card" class="onb-card" dir="ltr">
+      <div class="onb-top">
+        <div class="onb-brand">
+          <img src="/icon.svg" alt="Knit" class="onb-logo" />
+          <span id="onb-badge" class="onb-badge">ATTENTION • QUICK SETUP</span>
+        </div>
+        <button type="button" id="btn-onb-lang" class="onb-lang-btn" title="Switch Language / تغيير اللغة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+          <span id="onb-lang-lbl">العربية</span>
+        </button>
+      </div>
+
+      <h2 id="onb-title" class="onb-title">Enable One-Tap Discord Controls</h2>
+      <p id="onb-lead" class="onb-lead"></p>
+
+      <div class="onb-steps">
+        <div class="onb-step">
+          <span class="onb-num">1</span>
+          <div id="onb-step-1" class="onb-step-txt"></div>
+        </div>
+        <div class="onb-step">
+          <span class="onb-num">2</span>
+          <div id="onb-step-2" class="onb-step-txt"></div>
+        </div>
+        <div class="onb-step">
+          <span class="onb-num">3</span>
+          <div id="onb-step-3" class="onb-step-txt"></div>
+        </div>
+        <div class="onb-step">
+          <span class="onb-num">4</span>
+          <div id="onb-step-4" class="onb-step-txt"></div>
+        </div>
+      </div>
+
+      <div class="onb-ready-pill">
+        <span class="onb-ready-dot"></span>
+        <span id="onb-ready-txt">Knit Engine is loaded and ready — select an option to continue.</span>
+      </div>
+
+      <div class="onb-actions">
+        <button type="button" id="btn-onb-assigned" class="onb-btn primary">I've Assigned Them</button>
+        <button type="button" id="btn-onb-later" class="onb-btn secondary">I'll Do That Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Time Automatic Mobile Background Clipboard Prompt (never buried in Settings!) -->
+  <div id="overlay-onb-overlay" class="onb-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-onb-title">
+    <div id="ov-onb-card" class="onb-card" style="max-width:420px">
+      <div class="onb-top">
+        <div class="onb-brand">
+          <img src="/icon.svg" alt="Knit" class="onb-logo" />
+          <div style="min-width:0">
+            <div class="onb-brand-name" style="font-size:15px;font-weight:800;line-height:1.15;color:#fff">Knit</div>
+            <div class="onb-brand-sub" style="font-size:11.5px;color:rgba(245,237,224,0.72);line-height:1.3;margin-top:2px" data-i18n="ovOnbSub">إعداد تلقائي لمرة واحدة</div>
+          </div>
+        </div>
+        <button type="button" id="btn-ov-onb-lang" class="onb-lang-btn" style="flex-shrink:0" title="Switch Language / تغيير اللغة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+          <span id="ov-onb-lang-lbl">العربية</span>
+        </button>
+      </div>
+      <h2 id="ov-onb-title" class="onb-title" style="font-size:20px" data-i18n="ovOnbTitle">النسخ التلقائي من واتساب وأي تطبيق</h2>
+      <p class="onb-lead" style="margin-bottom:16px" data-i18n="ovOnbLead">فعّل إذن "الظهور فوق التطبيقات" مرة واحدة بس عشان الكمبيوتر يقرأ آخر Copy عملته على موبايلك فوراً حتى وإنت جوا واتساب — من غير ما ترجع لـ Knit تاني!</p>
+      <div class="onb-actions">
+        <button type="button" id="btn-ov-onb-enable" class="onb-btn primary" data-i18n="ovOnbEnable">تفعيل الآن (ضغطة واحدة)</button>
+        <button type="button" id="btn-ov-onb-later" class="onb-btn secondary" data-i18n="ovOnbLater">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-seal"><img src="/icon.svg" alt="Knit" /></div>
+        <div>
+          <div class="brand-name">Knit</div>
+          <div class="brand-sub" data-i18n="brandSub">مركز التحكم الذكي</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebar-nav">
+        <button class="nav-btn active" data-view="hub">
+          <!-- Sumi-e Torii Gate & Crimson Sun -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="14.5" r="4.6" class="ico-wash"/>
+            <path d="M2.4 6.2Q12 8.8 21.6 6.2" stroke-width="2.4" class="ico-crimson-stroke"/>
+            <path d="M4.6 10.6h14.8" stroke-width="1.9"/>
+            <path d="M7.6 7.5L6.8 21M16.4 7.5L17.2 21" stroke-width="2"/>
+            <path d="M12 7.6v3" stroke-width="2.2" class="ico-crimson-stroke"/>
+          </svg>
+          <span data-i18n="navHub">التحكم</span>
+        </button>
+        <button class="nav-btn" data-view="pc">
+          <!-- Sumi-e Shoji Monitor Scroll & Mountain Wave -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="15.8" cy="9" r="2.2" class="ico-crimson-fill"/>
+            <path d="M3 6.4c0-1.2 1-2.1 2.2-2.1h13.6c1.2 0 2.2.9 2.2 2.1v8.8c0 1.2-1 2.1-2.2 2.1H5.2c-1.2 0-2.2-.9-2.2-2.1z" stroke-width="1.9"/>
+            <path d="M4.2 15Q8.5 11 12.6 13.8T19.8 13.4" stroke-width="1.5" opacity=".78"/>
+            <path d="M8.2 20.8Q12 19.6 15.8 20.8M12 17.3v2.8" stroke-width="2"/>
+          </svg>
+          <span data-i18n="navPc">شاشة الكمبيوتر</span>
+        </button>
+        <button class="nav-btn" data-view="phone">
+          <!-- Sumi-e Ink Slate with Crimson Katana Glint & Hanko Seal -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="11.2" r="4.2" class="ico-wash"/>
+            <rect x="6.2" y="2.2" width="11.6" height="19.6" rx="3" stroke-width="1.9"/>
+            <path d="M9.8 5.2h4.4" stroke-width="1.6"/>
+            <path d="M8.6 14.2L15.4 8.6" stroke-width="1.8" class="ico-crimson-stroke"/>
+            <circle cx="12" cy="18.2" r="1.45" class="ico-crimson-fill"/>
+          </svg>
+          <span data-i18n="navPhone">شاشة الموبايل</span>
+        </button>
+        <button class="nav-btn" data-view="cam">
+          <!-- Sumi-e Ensō Brush Aperture Lens & Crimson Sun Core -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.6" class="ico-wash"/>
+            <path d="M18.6 7.8A7.6 7.6 0 1 0 19.4 13.8" stroke-width="2.1"/>
+            <circle cx="12" cy="12" r="2.1" class="ico-crimson-fill"/>
+            <path d="M18.8 4.6l2.4-1.4M17.8 6.8l3.2-.8" stroke-width="1.7" class="ico-crimson-stroke"/>
+          </svg>
+          <span data-i18n="navCam">كاميرا لايف</span>
+          <span id="nav-dot-cam" class="nav-live-dot cam"></span>
+        </button>
+        <button class="nav-btn" data-view="files">
+          <!-- Sumi-e Folder Transfer Emblem -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 7.5a2.2 2.2 0 0 1 2.2-2.2h4l2 2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v7.8a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2z" stroke-width="1.85"/>
+            <path d="M9.5 14.5l2.5-2.5 2.5 2.5" stroke-width="2" class="ico-crimson-stroke"/>
+            <path d="M12 12v4.8" stroke-width="2" class="ico-crimson-stroke"/>
+          </svg>
+          <span data-i18n="navFiles">نقل الملفات</span>
+          <span class="nav-exp-pill">EXP</span>
+          <span id="nav-files-badge" class="ai-nav-badge hidden">0</span>
+          <span id="nav-dot-files" class="nav-live-dot"></span>
+        </button>
+        <button class="nav-btn" data-view="ag">
+          <!-- Sumi-e Multi-AI Hub Prism Star -->
+          <span class="ico-slot" data-sumi-icon="aiHub" data-sumi-cls="nav-ico"></span>
+          <span data-i18n="navAg">AI</span>
+          <span id="nav-ai-alert-badge" class="ai-nav-badge hidden">0</span>
+          <span id="nav-dot-ag" class="nav-live-dot"></span>
+        </button>
+        <button class="nav-btn" data-view="connect">
+          <!-- Sumi-e Japanese Kamon Crest Wheel & Hanko Center -->
+          <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="6.6" stroke-width="1.8" stroke-dasharray="5.2 2.4"/>
+            <path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5 5l1.9 1.9M17.1 17.1L19 19M19 5l-1.9 1.9M6.9 17.1L5 19" stroke-width="2"/>
+            <circle cx="12" cy="12" r="3" class="ico-crimson-fill"/>
+          </svg>
+          <span data-i18n="navConnect">الإعدادات</span>
+        </button>
+        <button class="nav-btn" data-view="about">
+          <span class="ico-slot" data-sumi-icon="infoSeal" data-sumi-cls="nav-ico"></span>
+          <span data-i18n="navAbout">عن التطبيق</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footprint-pill crimson-ram" data-i18n-title="ramTooltip" title="استهلاك الرامات (RAM) على الكمبيوتر">
+          <span class="ram-label-wrap"><span class="ico-slot" data-sumi-icon="hanko"></span><span data-i18n="nexusFootprint">رام البرنامج (RAM)</span></span>
+          <span id="sidebar-nexus-ram">-- MB</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="/icon.svg" alt="" class="mobile-brand-logo" />
+          <div id="topbar-title" class="topbar-title" data-i18n="navHub">التحكم</div>
+          <div id="conn-pill" class="conn-pill offline">
+            <span class="conn-dot"></span>
+            <span id="conn-text" data-i18n="statusReconnecting">جاري الاتصال...</span>
+          </div>
+        </div>
+        <div class="topbar-conn-strip">
+          <button id="btn-switch-pc" class="chip-btn hidden" dir="ltr" title="Switch PC / تبديل الكمبيوتر" style="font-size:11.5px;padding:5px 10px">
+            <span class="ico-slot" data-sumi-icon="monitor"></span>
+            <span id="switch-pc-lbl">PC</span>
+            <span style="opacity:.7">⇄</span>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <button id="topbar-phone-bat" class="phone-bat-pill hidden" type="button" dir="ltr" title="Connected Phone Battery">
+            <span class="pbat-ico" aria-hidden="true">
+              <svg class="pbat-phone" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.2" y="1.4" width="9.6" height="17.2" rx="2.2"/>
+                <circle cx="7" cy="15.7" r="0.9" fill="currentColor" stroke="none"/>
+              </svg>
+              <svg class="pbat-svg" viewBox="0 0 28 16" fill="none">
+                <rect x="1.2" y="2.2" width="21.6" height="11.6" rx="3" stroke="currentColor" stroke-width="1.65"/>
+                <rect id="pbat-fill" x="3.5" y="4.5" width="14" height="7" rx="1.4" fill="currentColor"/>
+                <path d="M24.8 5.6v4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <svg id="pbat-bolt" class="pbat-bolt hidden" viewBox="0 0 12 14" fill="currentColor">
+                <path d="M7.2 0.8L1.6 7.8h3.8L4.5 13.2 10.4 6.1H6.6z"/>
+              </svg>
+            </span>
+            <span id="pbat-pct" class="pbat-pct">--%</span>
+          </button>
+          <button id="btn-eco" class="chip-btn" data-i18n-title="ecoBtnTitle" title="Toggle Animation Eco Mode">
+            <span id="btn-eco-ico" class="ico-slot" data-sumi-icon="bolt"></span>
+            <span id="btn-eco-lbl" data-i18n="eco60">60fps</span>
+          </button>
+          <button id="btn-lang" class="chip-btn">EN</button>
+        </div>
+      </header>
+
+      <main class="content-scroll" id="main-scroll">
+        <!-- ==================== 1. HUB VIEW ==================== -->
+        <section id="view-hub" class="view active">
+          <div class="bento-grid">
+            <!-- Media & Master Volume Card -->
+            <div id="media-card-box" class="card media-card span-7">
+              <div id="media-glow" class="media-glow"></div>
+              <div class="card-head" style="flex-wrap:wrap">
+                <div class="card-title">
+                  <!-- Sumi-e Shamisen Brush Note & Crimson Petal -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.5 17.5V5.6Q15.2 4.6 20.5 3.4V15" stroke-width="2"/>
+                    <path d="M9.5 9.2Q15 8.1 20.5 7" stroke-width="1.6" class="ico-crimson-stroke"/>
+                    <ellipse cx="6.8" cy="18" rx="3" ry="2.2" transform="rotate(-16 6.8 18)" class="ico-crimson-fill"/>
+                    <ellipse cx="17.8" cy="15.8" rx="3" ry="2.2" transform="rotate(-16 17.8 15.8)" fill="currentColor"/>
+                  </svg>
+                  <span data-i18n="nowPlaying">شغال دلوقتي</span>
+                </div>
+                <div class="audio-mode-banner" id="audio-target-switch" role="group" aria-label="Audio Control Scope">
+                  <button type="button" class="amb-btn active" data-audio-target="all"><span class="ico-slot" data-sumi-icon="globe"></span><span data-i18n="audioAllPc">الجهاز كله</span></button>
+                  <button type="button" class="amb-btn spotify" data-audio-target="spotify"><span class="ico-slot" data-sumi-icon="spotify"></span><span data-i18n="audioSpotifyOnly">سبوتفاي فقط</span></button>
+                </div>
+                <span id="media-app-badge" class="badge cyan" data-i18n="audioIdle">خامل</span>
+              </div>
+
+              <div class="media-row">
+                <div id="media-art-box" class="art-box">
+                  <svg class="sumi-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5V5.6Q15.2 4.6 20.5 3.4V15" stroke-width="2"/><ellipse cx="6.8" cy="18" rx="3" ry="2.2" transform="rotate(-16 6.8 18)" class="ico-crimson-fill"/><ellipse cx="17.8" cy="15.8" rx="3" ry="2.2" transform="rotate(-16 17.8 15.8)" fill="currentColor"/></svg>
+                </div>
+                <div class="media-info">
+                  <div id="media-title" class="media-track" data-i18n="nothingPlaying">مفيش صوت شغال</div>
+                  <div id="media-artist" class="media-artist" data-i18n="openPlayerHint">شغّل Spotify أو YouTube أو VLC أو أي صوت على الكمبيوتر</div>
+                  <div id="eq-bars" class="eq-bars" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <!-- Thick Interactive Playback Seek / Scrubber Bar (Spotify & All PC Audio) -->
+              <div id="media-seek-wrap" class="media-seek-wrap" dir="ltr">
+                <span id="media-time-cur" class="media-time">0:00</span>
+                <input id="media-seek-slider" class="seek-slider" type="range" min="0" max="100" step="0.5" value="0" data-i18n-title="mediaSeekTitle" title="Seek track or video position" />
+                <span id="media-time-dur" class="media-time">0:00</span>
+              </div>
+
+              <div class="media-controls" dir="ltr">
+                <button class="deck-circle" id="btn-media-prev" data-i18n-title="mediaPrevTitle" title="Previous">
+                  <svg class="sumi-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.2v11.6" stroke-width="2.4" class="ico-crimson-stroke"/><path d="M18.2 6.5L10.2 12l8 5.5z" fill="currentColor" stroke-width="1.4"/></svg>
+                </button>
+                <button class="deck-circle play-main" id="btn-media-play" data-i18n-title="mediaPlayTitle" title="Play / Pause">
+                  <svg id="icon-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.4c0-.8.9-1.2 1.5-.8l9.8 6.6c.5.4.5 1.2 0 1.6L10 19.4c-.6.4-1.5 0-1.5-.8z"/></svg>
+                  <svg id="icon-pause" class="hidden" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.8" height="14" rx="1.8"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.8"/></svg>
+                </button>
+                <button class="deck-circle" id="btn-media-next" data-i18n-title="mediaNextTitle" title="Next">
+                  <svg class="sumi-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.2v11.6" stroke-width="2.4" class="ico-crimson-stroke"/><path d="M5.8 6.5L13.8 12l-8 5.5z" fill="currentColor" stroke-width="1.4"/></svg>
+                </button>
+              </div>
+
+              <div class="vol-wrap">
+                <div class="vol-top">
+                  <span id="vol-scope-label" data-i18n="masterVolume">صوت الكمبيوتر</span>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <button class="chip-btn" id="btn-vol-down" style="padding:3px 9px">-10%</button>
+                    <span id="vol-pct" style="font-family:var(--mono);color:var(--crimson);min-width:42px;text-align:center;font-weight:800">--%</span>
+                    <button class="chip-btn" id="btn-vol-up" style="padding:3px 9px">+10%</button>
+                  </div>
+                </div>
+                <div class="vol-slider-row">
+                  <button id="btn-vol-mute" class="vol-mute-btn" data-i18n-title="volMuteTitle" title="Mute / Unmute">
+                    <span id="vol-mute-ico" class="ico-slot" data-sumi-icon="speaker" data-sumi-cls="vol-ico"></span>
+                  </button>
+                  <input id="vol-slider" class="range-slider" type="range" min="0" max="100" value="50" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Discord Quick Control Deck -->
+            <div class="card span-5">
+              <div class="card-head">
+                <div class="card-title">
+                  <!-- Sumi-e Kitsune Voice Mask Emblem -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.2 7.2Q12 4 19.8 7.2L21 16.4Q16.2 19.8 12 18.8Q7.8 19.8 3 16.4z" stroke-width="1.9"/>
+                    <circle cx="9" cy="12.5" r="1.5" class="ico-crimson-fill"/>
+                    <circle cx="15" cy="12.5" r="1.5" class="ico-crimson-fill"/>
+                    <path d="M9 16.2Q12 17.6 15 16.2" stroke-width="1.5"/>
+                  </svg>
+                  <span data-i18n="discordTitle">ديسكورد</span>
+                </div>
+                <span id="dc-mode-badge" class="badge purple" data-i18n="discordModeKeys">اختصارات فورية</span>
+              </div>
+
+              <div class="discord-deck">
+                <button id="btn-dc-mute" class="dc-btn">
+                  <span id="dc-mute-ico" class="ico-slot" data-sumi-icon="mic" data-sumi-cls="dc-ico"></span>
+                  <span data-i18n="discordMute">ميوت المايك</span>
+                </button>
+                <button id="btn-dc-deafen" class="dc-btn">
+                  <span id="dc-deaf-ico" class="ico-slot" data-sumi-icon="headphones" data-sumi-cls="dc-ico"></span>
+                  <span data-i18n="discordDeafen">ديفن الصوت</span>
+                </button>
+                <button id="btn-dc-leave" class="dc-btn leave">
+                  <!-- Sumi-e Handset with Crimson Katana Slash -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.6 13.4a15 15 0 0 0 3.3 2.5l1.3-1.3a1.9 1.9 0 0 1 2-.4 12 12 0 0 0 2.7.7 1.9 1.9 0 0 1 1.6 1.9v2.7a1.9 1.9 0 0 1-2 1.9A18.5 18.5 0 0 1 3 5.2a1.9 1.9 0 0 1 1.9-2h2.7a1.9 1.9 0 0 1 1.9 1.6 12 12 0 0 0 .7 2.7 1.9 1.9 0 0 1-.4 2l-1.3 1.3" stroke-width="1.8"/>
+                    <path d="M21.5 2.5L2.5 21.5" stroke-width="2.5" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="discordLeave">خروج من الكول</span>
+                </button>
+              </div>
+
+              <div class="dc-voice-strip">
+                <span id="dc-status-line" style="color:var(--text-dim)" data-i18n="discordReady">ديسكورد جاهز</span>
+                <button class="chip-btn" id="btn-dc-open-settings" style="padding:4px 10px" data-i18n="discordSetupBtn">إعدادات ديسكورد</button>
+              </div>
+              <div id="dc-members" class="dc-members"></div>
+            </div>
+
+            <!-- PC Resources Monitor Card (Shown on BOTH Desktop & Mobile Control Hub!) -->
+            <div id="hub-resources-card" class="card span-7">
+              <div class="card-head">
+                <div class="card-title">
+                  <!-- Sumi-e Kamon Silicon Seal -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4.5" y="4.5" width="15" height="15" rx="2.6" stroke-width="1.9"/>
+                    <rect x="9" y="9" width="6" height="6" rx="1.2" class="ico-crimson-fill"/>
+                    <path d="M9 1.8v2.7M15 1.8v2.7M9 19.5v2.7M15 19.5v2.7M19.5 9h2.7M19.5 15h2.7M1.8 9h2.7M1.8 15h2.7" stroke-width="1.9"/>
+                  </svg>
+                  <span data-i18n="pcResTitle">مراقب موارد الكمبيوتر</span>
+                </div>
+                <span id="res-gpu-badge" class="badge cyan" data-i18n="resDedicatedGpu">GPU</span>
+              </div>
+
+              <div class="res-grid">
+                <!-- 1. CPU Usage + Temperature -->
+                <div class="res-tile">
+                  <div class="res-head">
+                    <span class="res-label" data-i18n="resCpu">المعالج (CPU)</span>
+                    <span id="res-cpu-temp" class="res-temp-pill" data-i18n-title="resCpuTempTitle" title="CPU Temp">--°C</span>
+                  </div>
+                  <div class="res-val-row">
+                    <span id="res-cpu-pct" class="res-pct">--%</span>
+                  </div>
+                  <div class="res-bar-track"><div id="res-cpu-bar" class="res-bar-fill cpu" style="width:0%"></div></div>
+                  <div id="res-cpu-sub" class="res-sub">--</div>
+                </div>
+
+                <!-- 2. RAM Usage -->
+                <div class="res-tile">
+                  <div class="res-head">
+                    <span class="res-label" data-i18n="resRam">الرام (RAM)</span>
+                  </div>
+                  <div class="res-val-row">
+                    <span id="res-ram-pct" class="res-pct">--%</span>
+                  </div>
+                  <div class="res-bar-track"><div id="res-ram-bar" class="res-bar-fill ram" style="width:0%"></div></div>
+                  <div id="res-ram-gb-pill" class="res-sub res-mono-sub">-- / -- GB</div>
+                </div>
+
+                <!-- 3. Dedicated GPU Usage + VRAM + Temperature -->
+                <div class="res-tile res-tile-gpu">
+                  <div class="res-head">
+                    <span class="res-label" data-i18n="resGpu">كارت الشاشة</span>
+                    <span id="res-gpu-temp" class="res-temp-pill" data-i18n-title="resGpuTempTitle" title="GPU Temp">--°C</span>
+                  </div>
+                  <div class="res-val-row">
+                    <span id="res-gpu-pct" class="res-pct">--%</span>
+                  </div>
+                  <div class="res-bar-track"><div id="res-gpu-bar" class="res-bar-fill gpu" style="width:0%"></div></div>
+                  <div class="res-vram-row">
+                    <span class="res-vram-label">VRAM</span>
+                    <span id="res-vram-val" class="res-vram-val">-- / -- GB (--%)</span>
+                  </div>
+                  <div class="res-bar-track slim"><div id="res-vram-bar" class="res-bar-fill vram" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick PC Actions + Clipboard Sync -->
+            <div class="card span-5">
+              <div class="card-head">
+                <div class="card-title">
+                  <!-- Sumi-e Crimson Katana Lightning Brush -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5" class="ico-wash"/>
+                    <path d="M13.5 2.2L4.2 13.4h7.2L10.5 21.8l9.3-11.2h-7.2z" stroke-width="1.9"/>
+                    <path d="M13.5 2.2L10.5 21.8" stroke-width="1.3" class="ico-crimson-stroke" opacity=".7"/>
+                  </svg>
+                  <span data-i18n="quickActions">أوامر سريعة للكمبيوتر</span>
+                </div>
+                <span id="hub-nexus-ram-badge" class="badge crimson-ram" data-i18n-title="ramTooltip" title="RAM">
+                  <span class="ico-slot" data-sumi-icon="hanko"></span><span id="hub-nexus-ram-val">RAM -- MB</span>
+                </span>
+              </div>
+              <div class="actions-grid">
+                <button class="action-tile" id="btn-act-lock">
+                  <!-- Sumi-e Japanese Temple Padlock (Jōmae) -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10.8" width="16" height="10.4" rx="2.6" stroke-width="1.9"/>
+                    <path d="M7.6 10.8V7.4a4.4 4.4 0 0 1 8.8 0v3.4" stroke-width="1.9"/>
+                    <circle cx="12" cy="15.4" r="1.7" class="ico-crimson-fill"/>
+                    <path d="M12 16.8v2" stroke-width="1.8" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="actLock">قفل الشاشة</span>
+                </button>
+                <button class="action-tile" id="btn-act-sleep">
+                  <!-- Sumi-e Crescent Moon & Crimson Star -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="13" r="5" class="ico-wash"/>
+                    <path d="M20.2 13.4A8.6 8.6 0 1 1 10.6 3.8a6.6 6.6 0 0 0 9.6 9.6z" stroke-width="1.9"/>
+                    <circle cx="17.8" cy="6.2" r="1.5" class="ico-crimson-fill"/>
+                  </svg>
+                  <span data-i18n="actSleep">طفي الشاشة</span>
+                </button>
+                <button class="action-tile" id="btn-act-shot">
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span data-i18n="actShot">لقطة شاشة</span>
+                </button>
+                <button class="action-tile" id="btn-act-open-phone">
+                  <!-- Sumi-e Vertical Smartphone Frame & Crimson Seal -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="2.6" width="12" height="18.8" rx="2.6" stroke-width="1.95"/>
+                    <path d="M10 5.4h4" stroke-width="1.7"/>
+                    <circle cx="12" cy="17.8" r="1.5" class="ico-crimson-fill"/>
+                  </svg>
+                  <span data-i18n="navPhone">شاشة الموبايل</span>
+                </button>
+                <button class="action-tile" id="btn-act-clip-get">
+                  <!-- Sumi-e Washi Scroll & Vermilion Hanko Stamp -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4.4h1.8a2 2 0 0 1 2 2v13.6a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2V6.4a2 2 0 0 1 2-2H8" stroke-width="1.85"/>
+                    <rect x="8.2" y="2.4" width="7.6" height="3.8" rx="1.2" stroke-width="1.8"/>
+                    <path d="M8.5 11.5h7M8.5 15h4.5" stroke-width="1.7"/>
+                    <rect x="14.5" y="14.5" width="3" height="3" rx=".6" class="ico-crimson-fill"/>
+                  </svg>
+                  <span data-i18n="actClipGet">نسخ من PC</span>
+                </button>
+                <button class="action-tile" id="btn-act-clip-send">
+                  <!-- Sumi-e Origami Crane / Brush Arrow with Crimson Trail -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.2 2.8L10.6 13.4" stroke-width="2" class="ico-crimson-stroke"/>
+                    <path d="M21.2 2.8L14.4 21.2l-3.8-7.8L2.8 9.6z" stroke-width="1.9"/>
+                    <circle cx="10.6" cy="13.4" r="1.4" class="ico-crimson-fill"/>
+                  </svg>
+                  <span data-i18n="actClipSend">إرسال للـ PC</span>
+                </button>
+                <button class="action-tile" id="btn-act-open-cam">
+                  <!-- Sumi-e Ensō Eclipse Aperture Lens -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4.8" class="ico-wash"/>
+                    <path d="M18.6 7.8A7.6 7.6 0 1 0 19.4 13.8" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="2.2" class="ico-crimson-fill"/>
+                    <path d="M18.8 4.6l2.4-1.4" stroke-width="1.8" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="navCam">كاميرا لايف</span>
+                </button>
+              </div>
+              <!-- Mobile-Only Direct Build Number / Developer Options Shortcut (Zero-Scroll Hub!) -->
+              <div id="hub-dev-opt-box" class="hub-dev-opt-box">
+                <button type="button" id="btn-hub-dev-opt" class="hub-dev-opt-btn">
+                  <span class="ico-slot" data-sumi-icon="kamon"></span>
+                  <span data-i18n="hubDevOptBtn">Enable Developer Options</span>
+                  <span class="hub-dev-opt-tag" data-i18n="hubDevOptTag">Optional</span>
+                  <span class="hub-dev-opt-arrow" aria-hidden="true">↗</span>
+                </button>
+                <div class="hub-dev-opt-hint" data-i18n-html="hubDevOptHintHtml">
+                  <b>For Full Control in Phone Mirror on Knit PC</b> (instead of View-Only): tap <b>Build Number / Software Version</b> <b>7×</b> → open <b>Developer Options</b> → turn ON <b>Wireless Debugging</b>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. PC REMOTE VIEW (Phone -> PC) ==================== -->
+        <section id="view-pc" class="view">
+          <div style="max-width:1320px;margin:0 auto">
+            <div id="pc-main-toolbar" class="stage-toolbar">
+              <button id="btn-pc-power" class="chip-btn primary"><span id="btn-pc-power-ico" class="ico-slot" data-sumi-icon="play"></span><span id="btn-pc-power-lbl" data-i18n="pcStartBtn">تشغيل التحكم</span></button>
+              <button id="btn-pc-touch-mode" class="chip-btn active"><span id="btn-pc-touch-ico" class="ico-slot" data-sumi-icon="touch"></span><span id="btn-pc-touch-lbl" data-i18n="touchDirect">لمس مباشر</span></button>
+              <button id="btn-pc-rclick" class="chip-btn"><span class="ico-slot" data-sumi-icon="rclick"></span><span data-i18n="rightClick">كليك يمين</span></button>
+              <button id="btn-pc-kb-toggle" class="chip-btn"><span class="ico-slot" data-sumi-icon="keyboard"></span><span data-i18n="keyboard">كيبورد</span></button>
+              <button id="btn-pc-audio" class="chip-btn active" data-i18n-title="pcAudioTitle" title="PC Audio"><span id="btn-pc-audio-ico" class="ico-slot" data-sumi-icon="speaker"></span><span id="btn-pc-audio-lbl" data-i18n="pcAudioOn">صوت الكمبيوتر</span></button>
+              <button id="btn-pc-shot" class="chip-btn" data-i18n-title="actShot" title="Screenshot"><span class="ico-slot" data-sumi-icon="viewfinder"></span><span data-i18n="actShot">لقطة شاشة</span></button>
+              <button id="btn-pc-fill-mode" class="chip-btn" data-i18n-title="pcFillScreenTitle"><span class="ico-slot" data-sumi-icon="fill"></span><span data-i18n="pcFillScreen">ملء الشاشة</span></button>
+              <select id="sel-pc-monitor" class="text-input" style="max-width:150px;flex:none;padding:6px 10px"></select>
+              <select id="sel-pc-quality" class="text-input" style="max-width:165px;flex:none;padding:6px 10px">
+                <option value="eco" data-i18n="qualityEcoOpt">خفيف (960p / 14fps)</option>
+                <option value="bal" selected data-i18n="qualityBalOpt">متوازن (1280p / 22fps)</option>
+                <option value="crisp" data-i18n="qualityCrispOpt">عالي (1600p / 28fps)</option>
+              </select>
+              <span id="pc-fps-badge" class="badge green" style="margin-inline-start:auto" data-i18n="pcStoppedBadge">متوقف • 0 KB/s</span>
+              <button id="btn-pc-full" class="chip-btn cyan"><span class="ico-slot" data-sumi-icon="fullscreen"></span><span data-i18n="pcFullLandscape">Fullscreen بالعرض</span></button>
+            </div>
+
+            <div id="pc-stage" class="remote-stage fill-screen">
+              <canvas id="pc-canvas"></canvas>
+              <div id="pc-standby-overlay" class="pc-standby-overlay">
+                <div class="pc-standby-card">
+                  <div style="margin-bottom:10px;color:#f7f1e3"><span class="ico-slot" data-sumi-icon="monitor" data-sumi-cls="hero-ico"></span></div>
+                  <div style="font-size:17px;font-weight:800;margin-bottom:6px" data-i18n="pcStandbyTitle">التحكم بالكمبيوتر متوقف حالياً</div>
+                  <div class="badge green" style="margin-bottom:14px"><span class="ico-slot" data-sumi-icon="check"></span><span data-i18n="pcStandbyZero">الاستهلاك الحالي: 0 KB/s — لا يسحب أي بيانات أو موارد</span></div>
+                  <button id="btn-pc-power-hero" class="chip-btn primary" style="padding:13px 26px;font-size:14.5px;border-radius:16px"><span class="ico-slot" data-sumi-icon="play"></span><span data-i18n="pcStartHeroBtn">تشغيل التحكم بالكمبيوتر الآن</span></button>
+                  <div class="standby-hints-grid">
+                    <span><span class="ico-slot" data-sumi-icon="drag"></span> <b data-i18n="pcHintDrag">Drag باللمس:</b> <span data-i18n="pcHintDragDesc">المس واسحب بإصبعك مباشرة</span></span>
+                    <span><span class="ico-slot" data-sumi-icon="touch"></span> <b data-i18n="pcHintTap">نقرة:</b> <span data-i18n="pcHintTapDesc">كليك شمال</span></span>
+                    <span><span class="ico-slot" data-sumi-icon="clock"></span> <b data-i18n="pcHintLong">ضغطة مطوّلة:</b> <span data-i18n="pcHintLongDesc">كليك يمين</span></span>
+                    <span><span class="ico-slot" data-sumi-icon="scrollUpDown"></span> <b data-i18n="pcHintScroll">إصبعين:</b> <span data-i18n="pcHintScrollDesc">Scroll</span></span>
+                  </div>
+                </div>
+              </div>
+              <div id="pc-stage-placeholder" class="hidden" style="position:absolute;color:#cbd5e1;font-size:13px;text-align:center;padding:18px;z-index:6" data-i18n="pcStartingText">جاري تشغيل شاشة الكمبيوتر...</div>
+              <!-- Collapsible Fullscreen HUD + Always-Visible Persistent Edge Toggle Button -->
+              <div id="fs-hud-shell" class="fs-hud-shell">
+                <div id="fs-hud" class="fs-hud">
+                  <button id="btn-fs-power" class="chip-btn danger"><span class="ico-slot" data-sumi-icon="stop"></span><span data-i18n="fsStop">إيقاف</span></button>
+                  <button id="btn-fs-fill" class="chip-btn active"><span id="btn-fs-fill-ico" class="ico-slot" data-sumi-icon="fill"></span><span id="btn-fs-fill-lbl" data-i18n="fsFill">ملء</span></button>
+                  <button id="btn-fs-touch" class="chip-btn"><span id="btn-fs-touch-ico" class="ico-slot" data-sumi-icon="touch"></span><span id="btn-fs-touch-lbl" data-i18n="fsTouch">لمس</span></button>
+                  <button id="btn-fs-rclick" class="chip-btn"><span class="ico-slot" data-sumi-icon="rclick"></span><span data-i18n="fsRight">يمين</span></button>
+                  <button id="btn-fs-kb" class="chip-btn" data-i18n-title="keyboard" title="Keyboard"><span class="ico-slot" data-sumi-icon="keyboard"></span></button>
+                  <button id="btn-fs-audio" class="chip-btn active" data-i18n-title="pcAudioTitle" title="PC Audio"><span id="btn-fs-audio-ico" class="ico-slot" data-sumi-icon="speaker"></span></button>
+                  <button id="btn-fs-shot" class="chip-btn" data-i18n-title="actShot" title="Screenshot"><span class="ico-slot" data-sumi-icon="viewfinder"></span></button>
+                  <button id="btn-fs-exit" class="chip-btn" data-i18n-title="phoneExitFullBtn" title="Exit Fullscreen"><span class="ico-slot" data-sumi-icon="close"></span></button>
+                </div>
+                <button type="button" id="btn-fs-hud-toggle" class="fs-hud-edge-btn" data-i18n-title="fsHudToggleTitle" title="إخفاء / إظهار شريط التحكم" aria-expanded="true">
+                  <span class="ico-slot" data-sumi-icon="chevronLeft"></span>
+                </button>
+              </div>
+              <!-- Invisible Direct Live IME Proxy (types straight into PC with ZERO text entry box!) -->
+              <textarea id="pc-live-ime" class="pc-live-ime" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Direct PC Keyboard"></textarea>
+              <!-- Compact Floating Action Dock (Send on top + New Line directly underneath — ZERO text box!) -->
+              <div id="pc-ime-actions" class="pc-ime-actions" role="toolbar" aria-label="Keyboard Actions">
+                <div class="pc-ime-row">
+                  <button type="button" id="btn-ime-send" class="chip-btn primary pc-ime-send-btn"><span data-i18n="pcImeSend">إرسال</span></button>
+                  <button type="button" id="btn-ime-close" class="chip-btn pc-ime-close-btn" title="Hide Keyboard"><span class="ico-slot" data-sumi-icon="close"></span></button>
+                </div>
+                <button type="button" id="btn-ime-newline" class="chip-btn pc-ime-newline-btn"><span class="ico-slot" data-sumi-icon="enter"></span><span data-i18n="pcImeNewline">سطر جديد</span></button>
+              </div>
+            </div>
+
+            <div id="pc-kb-panel" class="hidden">
+              <div class="hotkey-strip">
+                <button class="chip-btn pc-hk" data-hk="Win"><span class="ico-slot" data-sumi-icon="winKey"></span><span>Win</span></button>
+                <button class="chip-btn pc-hk" data-hk="Alt+Tab">Alt+Tab</button>
+                <button class="chip-btn pc-hk" data-hk="Escape">Esc</button>
+                <button class="chip-btn pc-hk" data-hk="Backspace"><span class="ico-slot" data-sumi-icon="backspace"></span></button>
+                <button class="chip-btn pc-hk" data-hk="Shift+Enter"><span data-i18n="pcImeNewline">سطر جديد</span></button>
+                <button class="chip-btn pc-hk" data-hk="Enter"><span class="ico-slot" data-sumi-icon="enter"></span><span>Enter</span></button>
+                <button class="chip-btn pc-hk" data-hk="Tab">Tab</button>
+                <button class="chip-btn pc-hk" data-hk="Ctrl+C">Ctrl+C</button>
+                <button class="chip-btn pc-hk" data-hk="Ctrl+V">Ctrl+V</button>
+                <button class="chip-btn pc-hk" data-hk="Ctrl+Z">Ctrl+Z</button>
+                <button class="chip-btn pc-hk" data-hk="Win+D" data-i18n="desktopBtn">سطح المكتب</button>
+                <button class="chip-btn pc-hk" data-hk="Up">↑</button>
+                <button class="chip-btn pc-hk" data-hk="Down">↓</button>
+                <button class="chip-btn pc-hk" data-hk="Left">←</button>
+                <button class="chip-btn pc-hk" data-hk="Right">→</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. PHONE REMOTE VIEW (PC -> Android) ==================== -->
+        <section id="view-phone" class="view">
+          <div style="max-width:1200px;margin:0 auto">
+            <div class="phone-layout">
+              <div id="phone-bezel" class="phone-bezel">
+                <div id="phone-screen-wrap" class="phone-screen-wrap" tabindex="0">
+                  <canvas id="phone-canvas"></canvas>
+                  <div id="phone-placeholder" class="phone-black-overlay">
+                    <svg class="sumi-ico" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#f5ede0" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:14px">
+                      <circle cx="12" cy="11.2" r="4.5" class="ico-wash"/>
+                      <rect x="6.2" y="2.2" width="11.6" height="19.6" rx="3" stroke-width="1.8"/>
+                      <path d="M9.8 5.2h4.4" stroke-width="1.5"/>
+                      <path d="M8.6 14.2L15.4 8.6" stroke-width="1.8" class="ico-crimson-stroke"/>
+                      <circle cx="12" cy="18.2" r="1.45" class="ico-crimson-fill"/>
+                    </svg>
+                    <div id="phone-placeholder-text" data-i18n="noPhoneFound" style="font-size:15px;font-weight:700;color:#e2e8f0;line-height:1.6">اضغط على "تشغيل الشاشة" للبدء!</div>
+                  </div>
+                  <!-- Collapsible Quick Overlay HUD (Hover, Floating Window & Fullscreen) -->
+                  <div id="phone-hud-shell" class="phone-hud-shell">
+                    <div id="phone-stage-hud" class="phone-stage-hud">
+                      <button type="button" class="chip-btn android-key" data-kc="4" title="Back">
+                        <span class="ico-slot" data-sumi-icon="back"></span>
+                      </button>
+                      <button type="button" class="chip-btn android-key" data-kc="3" title="Home">
+                        <span class="ico-slot" data-sumi-icon="home"></span>
+                      </button>
+                      <button type="button" class="chip-btn android-key" data-kc="187" title="Recents">
+                        <span class="ico-slot" data-sumi-icon="recents"></span>
+                      </button>
+                      <button type="button" id="btn-hud-phone-audio" class="chip-btn active" data-i18n-title="phoneAudioTitle" title="صوت الموبايل على الكمبيوتر">
+                        <span id="btn-hud-phone-audio-ico" class="ico-slot" data-sumi-icon="speaker"></span>
+                      </button>
+                      <button type="button" id="btn-hud-phone-shot" class="chip-btn" data-i18n-title="phoneShotTitle" title="Screenshot (Save As)">
+                        <span class="ico-slot" data-sumi-icon="viewfinder"></span>
+                      </button>
+                      <button type="button" id="btn-hud-phone-float" class="chip-btn" data-i18n-title="phoneFloatBtn" title="Floating Window">
+                        <span class="ico-slot" data-sumi-icon="float"></span>
+                      </button>
+                      <button type="button" id="btn-hud-phone-full" class="chip-btn" data-i18n-title="phoneFullBtn" title="Fullscreen">
+                        <span class="ico-slot" data-sumi-icon="fullscreen"></span>
+                      </button>
+                    </div>
+                    <button type="button" id="btn-phone-hud-toggle" class="phone-hud-edge-btn" data-i18n-title="fsHudToggleTitle" title="إخفاء / إظهار شريط التحكم" aria-expanded="true">
+                      <span class="ico-slot" data-sumi-icon="chevronLeft"></span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Shown inside bezel while live preview is popped out into Always-On-Top Floating Window -->
+                <div id="phone-float-docked" class="phone-float-docked hidden">
+                  <svg class="sumi-ico" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#f5ede0" stroke-width="1.8" stroke-linecap="round" style="margin-bottom:12px"><rect x="3" y="4" width="14" height="11" rx="2"/><rect x="11" y="10" width="10" height="9" rx="2" class="ico-crimson-stroke"/></svg>
+                  <div style="font-size:15px;font-weight:800;color:#f7f1e3;margin-bottom:6px" data-i18n="phoneFloatActiveTitle">شاشة الموبايل مفتوحة في نافذة عائمة فوق كل البرامج</div>
+                  <div style="font-size:12px;color:#b8ada0;line-height:1.55;margin-bottom:16px" data-i18n="phoneFloatActiveSub">تقدر تتحكم وتكتب فيها بحرية وهي ثابتة فوق أي برنامج — أو اضغط تحت لإرجاعها هنا.</div>
+                  <button type="button" id="btn-phone-dock-back" class="chip-btn primary" data-i18n="phoneFloatCloseBtn">إرجاع الشاشة</button>
+                </div>
+              </div>
+
+              <div class="phone-side-panel">
+                <div class="card">
+                  <div class="card-head">
+                    <div class="card-title">
+                      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11.2" r="4.2" class="ico-wash"/><rect x="6.2" y="2.2" width="11.6" height="19.6" rx="3" stroke-width="1.9"/><path d="M8.6 14.2L15.4 8.6" stroke-width="1.8" class="ico-crimson-stroke"/><circle cx="12" cy="18.2" r="1.45" class="ico-crimson-fill"/></svg>
+                      <span data-i18n="phoneRemoteTitle">التحكم بالموبايل من الكمبيوتر</span>
+                    </div>
+                    <span id="phone-stream-badge" class="badge" data-i18n="phoneIdleBadge">خامل</span>
+                  </div>
+                  <div id="android-diag-banner" class="diag-banner" data-i18n="phoneSearchingBanner">
+                    جاري البحث عن موبايلك (USB أو Wi-Fi ADB)...
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                    <select id="sel-android-dev" class="text-input" style="min-width:180px"></select>
+                    <button id="btn-android-scan" class="chip-btn" data-i18n="scanDevices">تحديث الأجهزة</button>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button id="btn-android-start" class="chip-btn primary" data-i18n="startMirror">تشغيل الشاشة</button>
+                    <button id="btn-android-stop" class="chip-btn danger hidden" data-i18n="stopMirror">إيقاف</button>
+                    <button id="btn-phone-audio" class="chip-btn active" data-i18n-title="phoneAudioTitle" title="توصيل صوت الموبايل لسماعات الكمبيوتر">
+                      <span id="btn-phone-audio-ico" class="ico-slot" data-sumi-icon="speaker"></span>
+                      <span id="btn-phone-audio-lbl" data-i18n="phoneAudioOn">صوت الموبايل</span>
+                    </button>
+                    <button id="btn-phone-shot" class="chip-btn" data-i18n-title="phoneShotTitle" title="Screenshot (Save As)">
+                      <svg class="sumi-ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                      <span data-i18n="phoneShotBtn">لقطة شاشة</span>
+                    </button>
+                    <button id="btn-phone-open-folder" class="chip-btn" data-i18n-title="phoneShotFolderTitle" title="فتح مجلد الصور (Pictures/Knit)" style="padding:7px 10px">
+                      <svg class="sumi-ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                    <button id="btn-phone-float" class="chip-btn cyan">
+                      <svg class="sumi-ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="14" height="11" rx="2"/><rect x="11" y="10" width="10" height="9" rx="2" class="ico-crimson-stroke"/></svg>
+                      <span data-i18n="phoneFloatBtn">نافذة عائمة</span>
+                    </button>
+                    <button id="btn-phone-fullscreen" class="chip-btn">
+                      <svg class="sumi-ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="1.6" class="ico-crimson-fill"/></svg>
+                      <span data-i18n="phoneFullBtn">ملء الشاشة</span>
+                    </button>
+                    <button id="btn-android-wifi" class="chip-btn" data-i18n="wirelessSwitch">تحويل لـ Wi-Fi</button>
+                  </div>
+                  <div id="phone-audio-vol-row" class="vol-wrap" style="margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border)">
+                    <div class="vol-top" style="margin-bottom:4px">
+                      <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="speaker"></span><span data-i18n="phoneAudioVolLbl">مستوى صوت الموبايل على الكمبيوتر</span></span>
+                      <span id="phone-audio-vol-val" style="font-family:var(--mono);font-size:12px">100%</span>
+                    </div>
+                    <input id="phone-audio-vol-slider" class="range-slider" type="range" min="0" max="100" step="1" value="100" />
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head" style="flex-wrap:wrap;gap:6px">
+                    <div class="card-title"><span class="ico-slot" data-sumi-icon="keyboard"></span><span data-i18n="phoneHwTitle">أزرار الموبايل والكتابة</span></div>
+                    <span class="badge amber" data-i18n="phoneHwBadge">تحكم كامل (Wireless ADB) فقط</span>
+                  </div>
+                  <div class="pm-hw-note" data-i18n-html="phoneHwNoteHtml">تعمل هذه الأزرار والكتابة المباشرة في وضع <b>التحكم الكامل (Wireless Debugging أو USB)</b> فقط — ولا تعمل في وضع المشاهدة فقط (Screen View).</div>
+                  <div class="hw-keys-grid">
+                    <button class="chip-btn android-key" data-kc="4" style="justify-content:center"><span class="ico-slot" data-sumi-icon="back"></span><span data-i18n="phoneBackBtn">رجوع</span></button>
+                    <button class="chip-btn android-key" data-kc="3" style="justify-content:center"><span class="ico-slot" data-sumi-icon="home"></span><span data-i18n="phoneHomeBtn">الرئيسية</span></button>
+                    <button class="chip-btn android-key" data-kc="187" style="justify-content:center"><span class="ico-slot" data-sumi-icon="recents"></span><span data-i18n="phoneRecentsBtn">التطبيقات</span></button>
+                    <button class="chip-btn android-key" data-kc="24" style="justify-content:center"><span class="ico-slot" data-sumi-icon="speaker"></span><span data-i18n="phoneVolUpBtn">صوت +</span></button>
+                    <button class="chip-btn android-key" data-kc="25" style="justify-content:center"><span class="ico-slot" data-sumi-icon="speakerLow"></span><span data-i18n="phoneVolDownBtn">صوت -</span></button>
+                    <button class="chip-btn android-key" data-kc="26" style="justify-content:center"><span class="ico-slot" data-sumi-icon="power"></span><span data-i18n="phonePowerBtn">باور</span></button>
+                  </div>
+                  <div class="kb-input-bar" style="margin-top:12px">
+                    <input id="android-text-input" class="text-input" type="text" data-i18n-placeholder="phoneTypePlaceholder" placeholder="اكتب مباشرة على الموبايل..." />
+                    <button id="btn-android-send-text" class="chip-btn primary" data-i18n="sendBtn">إرسال</button>
+                  </div>
+                </div>
+
+                <!-- CLEAR 2-MODE & WIRELESS ADB GUIDE CARD -->
+                <div class="card">
+                  <div class="card-head">
+                    <div class="card-title"><span class="ico-slot" data-sumi-icon="wifi"></span><span data-i18n="phoneWifiCardTitle">أوضاع عرض الموبايل وتفعيل التحكم الكامل</span></div>
+                    <span class="badge green">60fps H.264</span>
+                  </div>
+
+                  <!-- 2-Mode Comparison (Screen View vs Full Control) -->
+                  <div class="pm-modes-grid">
+                    <div class="pm-mode-box view-only">
+                      <div class="pm-mode-head">
+                        <strong data-i18n="pmModeViewTitle">Screen View (No USB)</strong>
+                        <span class="badge amber" data-i18n="pmModeViewBadge">للمشاهدة فقط</span>
+                      </div>
+                      <p data-i18n-html="pmModeViewDesc">تعرض شاشة موبايلك لايف على الكمبيوتر بالواي فاي بدون أي إعدادات أو كابل — <b>للمشاهدة فقط</b> (لا يمكنك التحكم بالموبايل بالماوس أو الكيبورد في هذا الوضع).</p>
+                    </div>
+                    <div class="pm-mode-box full-ctrl">
+                      <div class="pm-mode-head">
+                        <strong data-i18n="pmModeCtrlTitle">Full Control (Wireless ADB)</strong>
+                        <span class="badge green" data-i18n="pmModeCtrlBadge">تحكم كامل</span>
+                      </div>
+                      <p data-i18n-html="pmModeCtrlDesc">للتحكم الكامل في موبايلك من Knit (الماوس، الكيبورد، النسخ واللصق، وبدون رسالة Share Screen)، فقط فعّل <b>Wireless Debugging</b> من خيارات المطور مرة واحدة!</p>
+                    </div>
+                  </div>
+
+                  <!-- Simple 3-Step Guide to Enable Developer Options & Wireless ADB (ZERO codes, ZERO ports!) -->
+                  <div class="pm-steps-box">
+                    <div class="pm-steps-title" data-i18n="pmAdbStepsTitle">كيف تفعّل التحكم الكامل (Wireless Debugging) بسهولة:</div>
+                    <div class="pm-step-item">
+                      <span class="pm-step-num">1</span>
+                      <span data-i18n-html="pmAdbStep1Html">اضغط على <b>تفعيل Developer Options</b> في الـ <b>Hub</b> على <b>تطبيق Knit بالموبايل</b> وهيدخلك مباشرة على <b>حول الهاتف (About Phone)</b>، ثم اضغط على <b>Build Number / Software Version</b> <b>7 مرات</b> لتفعيل خيارات المطور.</span>
+                    </div>
+                    <div class="pm-step-item">
+                      <span class="pm-step-num">2</span>
+                      <span data-i18n-html="pmAdbStep2Html">ارجع لـ <b>الإعدادات ← خيارات المطور (Developer Options)</b> وفعّل <b>Wireless Debugging</b> — و<b>Knit هيلقط موبايلك تلقائياً فوراً!</b></span>
+                    </div>
+                    <div class="pm-step-item">
+                      <span class="pm-step-num">3</span>
+                      <span data-i18n-html="pmAdbStep3Html">لو دي <b>أول مرة على كمبيوتر جديد</b> (أمان من أندرويد)، اربطه مرة واحدة في ثانيتين <b>بدون أي أكواد أو أرقام</b>: اضغط الزر تحت وامسح الـ QR من جوا <b>Wireless Debugging ← اقتران برمز QR</b> (أو وصّل كابل USB ثانية ودوس سماح) — وبعدها هيلقط تلقائياً مدى الحياة!</span>
+                    </div>
+                  </div>
+
+                  <!-- Always-Available Multi-Phone Pairing (Pair with QR OR Pair with Code — never hidden when another phone is connected!) -->
+                  <div id="adb-qr-section" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+                    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px" data-i18n="adbPairNewPhoneTitle">ربط موبايل جديد للتحكم الكامل (مرة واحدة لكل موبايل):</div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <button type="button" id="btn-adb-code-toggle" class="chip-btn primary">
+                        <span class="ico-slot" data-sumi-icon="keyboard"></span>
+                        <span id="btn-adb-code-lbl" data-i18n="adbCodeShowBtn">ربط بالكود (Pair with Code)</span>
+                      </button>
+                      <button type="button" id="btn-adb-qr-toggle" class="chip-btn cyan">
+                        <span class="ico-slot" data-sumi-icon="wifi"></span>
+                        <span id="btn-adb-qr-lbl" data-i18n="adbQrShowBtn">ربط بالـ QR (بدون كتابة)</span>
+                      </button>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px" data-i18n="adbOrUsbHint">أو وصّل كابل USB ثانية واحدة ودوس سماح</div>
+
+                    <!-- Panel 1: Pair with QR -->
+                    <div id="adb-qr-panel" class="hidden" style="margin-top:12px;padding:18px;border-radius:16px;background:rgba(240,240,240,0.08);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+                      <div id="adb-qr-svg" title="Click to enlarge QR" style="background:#f0f0f0;padding:14px;border-radius:16px;width:276px;height:276px;max-width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 10px rgba(240,240,240,0.16),0 10px 30px rgba(0,0,0,0.45)"></div>
+                      <div id="adb-qr-status" style="font-size:12.5px;font-weight:700;color:var(--jade)" data-i18n="adbQrWaiting">امسح الكود من جوا Wireless Debugging ← اقتران برمز QR...</div>
+                      <div style="font-size:11.5px;color:var(--amber);line-height:1.5;max-width:340px" data-i18n-html="adbQrWarnHtml"></div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                        <button type="button" id="btn-adb-qr-zoom" class="chip-btn cyan" data-i18n="adbQrZoom">تكبير الـ QR</button>
+                        <button type="button" id="btn-adb-qr-refresh" class="chip-btn" data-i18n="adbQrRefresh">تجديد الكود</button>
+                      </div>
+                    </div>
+
+                    <!-- Panel 2: Pair with Code (short clear guide + mDNS auto-fill!) -->
+                    <div id="adb-code-panel" class="hidden" style="margin-top:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px">
+                      <div style="font-size:12px;color:var(--text-dim);line-height:1.6" data-i18n-html="adbCodeGuideHtml">
+                        على موبايلك: افتح <b>الإعدادات ← خيارات المطور ← Wireless Debugging</b> واضغط <b>اقتران الجهاز برمز الاقتران (Pair device with pairing code)</b> — هيظهرلك <b>كود من 6 أرقام</b> وعنوان <b>IP:Port</b> (مثال: <code dir="ltr">192.168.1.5:37421</code>).
+                      </div>
+                      <div id="adb-code-autodisc" class="hidden" style="font-size:11.5px;font-weight:700;color:var(--jade);background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);padding:7px 10px;border-radius:10px"></div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <input id="adb-code-addr" class="text-input" dir="ltr" style="flex:1;min-width:170px" data-i18n-placeholder="adbCodeAddrPh" placeholder="IP:Port (مثال 192.168.1.5:37421)" />
+                        <input id="adb-code-pin" class="text-input" dir="ltr" inputmode="numeric" maxlength="8" style="width:128px;text-align:center;font-family:var(--mono);letter-spacing:2px" data-i18n-placeholder="adbCodePinPh" placeholder="كود 6 أرقام" />
+                        <button type="button" id="btn-adb-code-submit" class="chip-btn primary" data-i18n="adbCodeSubmitBtn">ربط</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. LIVE PHONE CAMERA VIEW ==================== -->
+        <section id="view-cam" class="view">
+          <div style="max-width:1240px;margin:0 auto">
+            <span id="cam-status-pill" class="badge" style="display:none" data-i18n="camOffline">غير متصل</span>
+
+            <!-- PC VIEWER & REMOTE CONTROL PANEL -->
+            <div id="cam-pc-panel" class="bento-grid">
+              <div id="cam-pc-left-col" class="span-8" style="display:flex;flex-direction:column;gap:14px">
+                <div class="card">
+                <div class="cam-stage">
+                  <div id="cam-live-badge" class="cam-live-badge offline"><span class="live-dot-pip"></span><span id="cam-live-badge-txt">OFFLINE</span></div>
+                  <canvas id="cam-remote-canvas"></canvas>
+                  <div id="cam-remote-vignette" class="cam-vignette-overlay" aria-hidden="true"></div>
+                  <div id="cam-pc-waiting" style="position:absolute;padding:24px;text-align:center;max-width:440px;color:#cbd5e1;font-size:13.5px;line-height:1.6">
+                    <div style="margin-bottom:12px;color:#f5ede0"><span class="ico-slot" data-sumi-icon="aperture" data-sumi-cls="hero-ico"></span></div>
+                    <div data-i18n="camWaiting">افتح تبويب "كاميرا لايف" على موبايلك واضغط تشغيل البث — أو اضغط زر الكاميرا المباشرة من هنا!</div>
+                  </div>
+                </div>
+
+                <!-- Remote Control Deck from PC -->
+                <div class="cam-controls-dock">
+                  <button id="btn-rcam-toggle" class="chip-btn primary"><span id="btn-rcam-toggle-ico" class="ico-slot" data-sumi-icon="play"></span><span id="btn-rcam-toggle-lbl" data-i18n="camStartBtn">Start Camera</span></button>
+                  <button id="btn-rcam-flip" class="chip-btn"><span class="ico-slot" data-sumi-icon="refresh"></span><span data-i18n="camBack">خلفية</span> / <span data-i18n="camFront">أمامية</span></button>
+                  <button id="btn-rcam-flash" class="chip-btn"><span class="ico-slot" data-sumi-icon="flash"></span><span data-i18n="camFlash">فلاش</span></button>
+                  <button id="btn-rcam-mirror" class="chip-btn"><span class="ico-slot" data-sumi-icon="mirror"></span><span data-i18n="camMirror">عكس (Mirror)</span></button>
+                  <button id="btn-rcam-rotate" class="chip-btn"><span class="ico-slot" data-sumi-icon="rotate"></span><span data-i18n="camRotate">تدوير</span></button>
+                  <select id="sel-rcam-res" class="text-input" style="max-width:125px;flex:none;padding:6px 10px">
+                    <option value="720p" selected>720p HD</option>
+                    <option value="1080p">1080p FHD</option>
+                    <option value="4k">4K UHD</option>
+                  </select>
+                  <select id="sel-rcam-fps" class="text-input" style="max-width:95px;flex:none;padding:6px 10px">
+                    <option value="30" selected>30 fps</option>
+                    <option value="60">60 fps</option>
+                  </select>
+                  <button id="btn-rcam-snap" class="chip-btn cyan"><span class="ico-slot" data-sumi-icon="viewfinder"></span><span data-i18n="camSnapshot">تصوير لقطة</span></button>
+                  <button id="btn-rcam-popout" class="chip-btn"><span class="ico-slot" data-sumi-icon="popout"></span><span data-i18n="camPopout">نافذة مستقلة</span></button>
+                  <button id="btn-rcam-obs" class="chip-btn"><span class="ico-slot" data-sumi-icon="scroll"></span><span data-i18n="camObsCopy">نسخ رابط OBS</span></button>
+                </div>
+
+                <div id="rcam-zoom-wrap" class="vol-wrap hidden" style="margin-top:12px">
+                  <div class="vol-top">
+                    <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="zoom"></span><span data-i18n="camZoomLabel">زووم الكاميرا</span></span>
+                    <span id="rcam-zoom-val" style="font-family:var(--mono);color:var(--crimson)">1.0x</span>
+                  </div>
+                  <input id="rcam-zoom-slider" class="range-slider" type="range" min="1" max="5" step="0.1" value="1" />
+                </div>
+                </div>
+              </div>
+
+              <div class="span-4" style="display:flex;flex-direction:column;gap:14px">
+                <!-- REAL VIRTUAL WEBCAM FOR DISCORD, ZOOM, MEET, TEAMS, CHROME -->
+                <div class="card">
+                  <div class="card-head">
+                    <div class="card-title"><span class="ico-slot" data-sumi-icon="vcam"></span><span data-i18n="vcamCardTitle">كاميرا الويندوز الافتراضية (كل التطبيقات)</span></div>
+                    <span id="vcam-status-badge" class="badge amber" data-i18n="vcamNotInstalled">غير مثبتة</span>
+                  </div>
+                  <div id="vcam-status-desc" style="font-size:12px;color:var(--text-dim);line-height:1.55;margin-bottom:10px" data-i18n-html="vcamDescNeedHtml"></div>
+                  <button id="btn-vcam-install" class="chip-btn primary" style="width:100%;justify-content:center;padding:10px"><span id="btn-vcam-ico" class="ico-slot" data-sumi-icon="kamon"></span><span id="btn-vcam-lbl" data-i18n="vcamInstallBtn">تثبيت Knit Camera</span></button>
+                </div>
+
+                <!-- Wi-Fi Auto-Connect & USB Fast Connect -->
+                <div class="card">
+                  <div class="card-head"><div class="card-title"><span class="ico-slot" data-sumi-icon="wifi"></span><span data-i18n="camWifiUsbTitle">Wi-Fi Auto-Connect &amp; USB Boost</span></div></div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <button id="btn-cam-usb-reverse" class="chip-btn cyan" style="justify-content:center;padding:11px"><span class="ico-slot" data-sumi-icon="bolt"></span><span data-i18n="camUsbBoost">Enable USB Zero-Lag</span></button>
+                    <div style="font-size:12px;color:var(--text-dim);line-height:1.5" data-i18n-html="camWifiUsbDescHtml"></div>
+                    <div id="cam-wifi-url" class="mono-url" style="font-size:11.5px;margin:0"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PHONE BROADCAST PANEL (Opened on Mobile) -->
+            <div id="cam-phone-panel" class="card hidden">
+              <div id="cam-https-warn" class="hidden warn-callout" style="margin-bottom:12px">
+                <div class="sumi-callout"><span class="ico-slot" data-sumi-icon="warn"></span><span data-i18n="camHttpsWarnText">المتصفح يطلب اتصال آمن (HTTPS أو USB localhost) لتشغيل الكاميرا على الواي فاي.</span></div>
+                <div style="margin-top:8px"><a id="btn-switch-https" href="#" class="chip-btn primary"><span class="ico-slot" data-sumi-icon="lock"></span><span data-i18n="camHttpsBtn">افتح النسخة الآمنة HTTPS الآن</span></a></div>
+              </div>
+
+              <div class="cam-stage">
+                <div id="cam-pub-badge" class="cam-live-badge offline"><span class="live-dot-pip"></span><span id="cam-pub-badge-txt" data-i18n="camStandby">في الانتظار</span></div>
+                <div id="cam-pub-placeholder" class="phone-placeholder" style="position:relative;z-index:2;padding:24px 16px">
+                  <div class="ico-slot" data-sumi-icon="camera" data-sumi-cls="stage-hero-ico" style="opacity:.75;margin-bottom:8px"></div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text)" data-i18n="camStandby">في الانتظار</div>
+                  <div style="font-size:11.5px;color:var(--text-dim);margin-top:4px;max-width:260px" data-i18n="camPubReadyHint">اضغط "تشغيل البث لايف" لتعمل الكاميرا تلقائياً في كل برامج ويندوز</div>
+                </div>
+                <video id="cam-local-video" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="display:none"></video>
+                <div id="cam-local-vignette" class="cam-vignette-overlay" aria-hidden="true"></div>
+              </div>
+
+              <div class="cam-controls-dock" style="justify-content:center;margin-top:14px">
+                <button id="btn-pub-toggle" class="chip-btn primary" style="padding:12px 22px;font-size:14px"><span id="btn-pub-ico" class="ico-slot" data-sumi-icon="play"></span><span id="btn-pub-lbl" data-i18n="camStart">تشغيل البث لايف</span></button>
+                <button id="btn-pub-flip" class="chip-btn"><span class="ico-slot" data-sumi-icon="refresh"></span><span data-i18n="camBack">خلفية</span> / <span data-i18n="camFront">أمامية</span></button>
+                <button id="btn-pub-flash" class="chip-btn"><span class="ico-slot" data-sumi-icon="flash"></span><span data-i18n="camFlash">فلاش</span></button>
+                <button id="btn-pub-mirror" class="chip-btn"><span class="ico-slot" data-sumi-icon="mirror"></span><span data-i18n="camMirror">عكس (Mirror)</span></button>
+                <button id="btn-pub-rotate" class="chip-btn"><span class="ico-slot" data-sumi-icon="rotate"></span><span data-i18n="camRotate">تدوير</span></button>
+                <button id="btn-pub-snap" class="chip-btn cyan"><span class="ico-slot" data-sumi-icon="viewfinder"></span><span data-i18n="camSnapshot">تصوير لقطة</span></button>
+                <button id="btn-pub-dim" class="chip-btn"><span class="ico-slot" data-sumi-icon="moon"></span><span data-i18n="camDimScreen">تعتيم الشاشة</span></button>
+              </div>
+
+              <div class="cam-controls-dock" style="justify-content:center">
+                <select id="sel-pub-res" class="text-input" style="max-width:130px;flex:none;padding:7px 10px">
+                  <option value="720p" selected>720p HD</option>
+                  <option value="1080p">1080p FHD</option>
+                  <option value="4k">4K UHD</option>
+                </select>
+                <select id="sel-pub-fps" class="text-input" style="max-width:100px;flex:none;padding:7px 10px">
+                  <option value="30" selected>30 fps</option>
+                  <option value="60">60 fps</option>
+                </select>
+                <select id="sel-pub-lens" class="text-input" style="max-width:210px;flex:none;padding:7px 10px">
+                  <option value="" data-i18n="camAutoLens">العدسة التلقائية</option>
+                </select>
+              </div>
+
+              <div id="pub-zoom-wrap" class="vol-wrap hidden">
+                <div class="vol-top"><span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="zoom"></span><span data-i18n="camZoomLabel">زووم الكاميرا</span></span><span id="pub-zoom-val" style="font-family:var(--mono)">1.0x</span></div>
+                <input id="pub-zoom-slider" class="range-slider" type="range" min="1" max="5" step="0.1" value="1" />
+              </div>
+
+              <div id="cam-bat-opt-banner" class="diag-banner warn hidden" style="margin-top:12px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <span style="flex:1;min-width:190px;font-size:12px;line-height:1.5" data-i18n="camBatOptHint">لتفادي قفل الكاميرا أو التطبيق فجأة في الخلفية (Vivo / Realme / Xiaomi)، اسمح لـ Knit بالعمل بدون قيود بطارية.</span>
+                <button type="button" id="btn-cam-bat-opt" class="chip-btn primary" style="padding:7px 12px;font-size:12px;flex-shrink:0" data-i18n="camBatOptBtn">منع القفل التلقائي</button>
+              </div>
+            </div>
+
+            <!-- CAMERA COLOR & OPTICS GRADING (Live on PC Preview, Phone, OBS & Discord Virtual Cam!) -->
+            <div id="cam-grade-card" class="card">
+              <div class="card-head" style="flex-wrap:wrap">
+                <div class="card-title">
+                  <span class="ico-slot" data-sumi-icon="sliders"></span>
+                  <span data-i18n="camImageTitle">تعديل ألوان وصورة الكاميرا (كاميرا الويندوز + العرض)</span>
+                </div>
+                <div class="cam-preset-row">
+                  <button type="button" class="chip-btn cam-preset-btn" data-cam-preset="studio" data-i18n="camPresetStudio">استوديو</button>
+                  <button type="button" class="chip-btn cam-preset-btn" data-cam-preset="cinema" data-i18n="camPresetCinema">سينمائي</button>
+                  <button type="button" class="chip-btn cam-preset-btn" data-cam-preset="sumie" data-i18n="camPresetSumie">حبر B&W</button>
+                  <button type="button" id="btn-cam-img-reset" class="chip-btn danger"><span class="ico-slot" data-sumi-icon="refresh"></span><span data-i18n="camResetImg">إعادة ضبط</span></button>
+                </div>
+              </div>
+              <div class="cam-grade-grid">
+                <div class="cam-grade-item">
+                  <div class="cam-grade-top">
+                    <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="brightness"></span><span data-i18n="camBrightness">السطوع (Brightness)</span></span>
+                    <span id="cam-val-brightness" class="cam-grade-val">0</span>
+                  </div>
+                  <input id="cam-sl-brightness" class="range-slider" type="range" min="-100" max="100" step="1" value="0" />
+                </div>
+                <div class="cam-grade-item">
+                  <div class="cam-grade-top">
+                    <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="contrast"></span><span data-i18n="camContrast">التباين (Contrast)</span></span>
+                    <span id="cam-val-contrast" class="cam-grade-val">100%</span>
+                  </div>
+                  <input id="cam-sl-contrast" class="range-slider" type="range" min="0" max="200" step="1" value="100" />
+                </div>
+                <div class="cam-grade-item">
+                  <div class="cam-grade-top">
+                    <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="saturation"></span><span data-i18n="camSaturation">التشبع اللوني (Saturation)</span></span>
+                    <span id="cam-val-saturation" class="cam-grade-val">100%</span>
+                  </div>
+                  <input id="cam-sl-saturation" class="range-slider" type="range" min="0" max="200" step="1" value="100" />
+                </div>
+                <div class="cam-grade-item">
+                  <div class="cam-grade-top">
+                    <span class="lbl-ico-row"><span class="ico-slot" data-sumi-icon="vignette"></span><span data-i18n="camVignette">تعتيم الحواف (Vignette)</span></span>
+                    <span id="cam-val-vignette" class="cam-grade-val">0%</span>
+                  </div>
+                  <input id="cam-sl-vignette" class="range-slider" type="range" min="0" max="100" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4.5. DEDICATED WI-FI FILE TRANSFER VIEW (PC <-> Phone, 0 MB Internet!) ==================== -->
+        <section id="view-files" class="view">
+          <div class="bento-grid" style="max-width:1120px;margin:0 auto">
+            <div id="hub-files-card" class="card span-12 ft-card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.5 7.5a2.2 2.2 0 0 1 2.2-2.2h4l2 2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v7.8a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2z" stroke-width="1.85"/>
+                    <path d="M9.5 14.5l2.5-2.5 2.5 2.5" stroke-width="2" class="ico-crimson-stroke"/>
+                    <path d="M12 12v4.8" stroke-width="2" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="ftTitle">نقل الملفات عبر الواي فاي</span>
+                  <span class="ft-exp-pill" data-i18n="ftExpPill">EXPERIMENTAL</span>
+                </div>
+                <div class="ft-head-right">
+                  <span id="ft-lan-badge" class="badge green">
+                    <span class="live-dot-pip"></span>
+                    <span id="ft-lan-badge-txt" data-i18n="ftLanBadge">واي فاي محلي 100% • 0 ميجا نت</span>
+                  </span>
+                  <button type="button" id="btn-ft-clear" class="chip-btn hidden" style="padding:4px 10px;font-size:11.5px" data-i18n="ftClearBtn">مسح القائمة</button>
+                </div>
+              </div>
+
+              <!-- Bold Experimental Feature Notice -->
+              <div id="ft-exp-banner" class="ft-exp-banner" role="note">
+                <div class="ft-exp-ico" aria-hidden="true">
+                  <svg class="sumi-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 3h6M10 3v5.4L5.2 17a2.6 2.6 0 0 0 2.3 3.9h9a2.6 2.6 0 0 0 2.3-3.9L14 8.4V3" stroke-width="2"/>
+                    <path d="M7.6 15.2h8.8" stroke-width="1.8" class="ico-crimson-stroke"/>
+                  </svg>
+                </div>
+                <div class="ft-exp-copy">
+                  <div class="ft-exp-title" data-i18n="ftExpBannerTitle">ميزة تجريبية — EXPERIMENTAL</div>
+                  <div class="ft-exp-sub" data-i18n="ftExpBannerSub">نقل الملفات عبر الواي فاي في المرحلة التجريبية وجاري تحسينه وتطويره باستمرار — يعمل محلياً 100% (0 ميجا نت).</div>
+                </div>
+              </div>
+
+              <!-- Destination Folder Bar (ALWAYS visible BEFORE starting transfer!) -->
+              <div id="ft-dest-pc-bar" class="ft-dest-bar">
+                <div class="ft-dest-info">
+                  <span class="ft-dest-lbl" data-i18n="ftSaveIncomingLbl">حفظ الملفات المستلمة في:</span>
+                  <span id="ft-pc-dest-path" class="ft-dest-path" dir="ltr" title="">Downloads\Knit</span>
+                </div>
+                <div class="ft-dest-actions">
+                  <button type="button" id="btn-ft-pc-pick-dir" class="chip-btn" style="padding:5px 11px;font-size:12px" data-i18n="ftChooseFolderBtn">اختيار المجلد</button>
+                  <button type="button" id="btn-ft-pc-open-dir" class="chip-btn" style="padding:5px 11px;font-size:12px" data-i18n="ftOpenFolderBtn">فتح المجلد</button>
+                </div>
+              </div>
+
+              <div id="ft-dest-phone-bar" class="ft-dest-bar ft-dest-phone hidden">
+                <div class="ft-dest-info">
+                  <span class="ft-dest-lbl" data-i18n="ftSaveIncomingLbl">حفظ الملفات المستلمة في:</span>
+                  <span id="ft-phone-dest-path" class="ft-dest-path" dir="ltr">Downloads/Knit</span>
+                </div>
+                <div class="ft-preset-row">
+                  <button type="button" class="ft-preset-chip active" data-ft-preset="downloads" data-i18n="ftPresetDownloads">التنزيلات</button>
+                  <button type="button" class="ft-preset-chip" data-ft-preset="pictures" data-i18n="ftPresetPictures">الصور</button>
+                  <button type="button" class="ft-preset-chip" data-ft-preset="movies" data-i18n="ftPresetMovies">الفيديوهات</button>
+                  <button type="button" class="ft-preset-chip" data-ft-preset="documents" data-i18n="ftPresetDocuments">المستندات</button>
+                  <button type="button" id="btn-ft-phone-pick-dir" class="ft-preset-chip custom" data-i18n="ftCustomFolderBtn">مجلد آخر...</button>
+                </div>
+                <div id="ft-phone-pc-dest-hint" class="ft-sub-hint"></div>
+              </div>
+
+              <!-- Hard LAN-Only Notice (shown ONLY when connected over 4G/5G Tunnel!) -->
+              <div id="ft-lan-warn" class="ft-lan-warn hidden" data-i18n="ftLanOnlyWarn">
+                نقل الملفات يعمل على الواي فاي المحلي فقط (0 ميجا من باقة الإنترنت) — وصّل التليفون والكمبيوتر بنفس شبكة الواي فاي للبدء.
+              </div>
+
+              <!-- Turbo Speed & USB Direct Boost Strip (shown cleanly on LAN!) -->
+              <div id="ft-turbo-strip" class="ft-turbo-strip hidden">
+                <div class="ft-turbo-left">
+                  <span id="ft-turbo-dot" class="ft-turbo-dot" aria-hidden="true"></span>
+                  <span id="ft-turbo-txt" class="ft-turbo-txt">--</span>
+                </div>
+                <button type="button" id="btn-ft-usb-turbo" class="chip-btn" style="padding:4px 10px;font-size:11px;flex-shrink:0" data-i18n="ftUsbTurboBtn">تفعيل USB السريع</button>
+              </div>
+
+              <!-- Action + PC Drag-and-Drop Row (Step 1: Pick files or full folder into queue — does NOT start until you click Start Transfer!) -->
+              <div id="ft-action-row" class="ft-action-row">
+                <button type="button" id="btn-ft-send" class="chip-btn ft-send-btn">
+                  <svg class="sumi-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.4" class="ico-wash"/>
+                    <path d="M12 6.5v11M6.5 12h11" stroke-width="2.2" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span id="btn-ft-send-lbl" data-i18n="ftChooseFilesBtn">اختيار الملفات</span>
+                </button>
+                <button type="button" id="btn-ft-pick-pc-folder" class="chip-btn ft-send-btn ft-folder-btn">
+                  <svg class="sumi-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.2 7.2a2.1 2.1 0 0 1 2.1-2.1h4.1l2 2.2h7.3a2.1 2.1 0 0 1 2.1 2.1v8.2a2.1 2.1 0 0 1-2.1 2.1H5.3a2.1 2.1 0 0 1-2.1-2.1z" stroke-width="1.85"/>
+                    <path d="M12 11v5M9.5 13.5h5" stroke-width="2" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="ftChooseFolderSendBtn">اختيار مجلد</span>
+                </button>
+                <div id="ft-dropzone" class="ft-dropzone">
+                  <svg class="sumi-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 15.5v2.3a2.2 2.2 0 0 0 2.2 2.2h11.6a2.2 2.2 0 0 0 2.2-2.2v-2.3" stroke-width="1.85"/>
+                    <path d="M12 15.5V5.2M8.2 9l3.8-3.8L15.8 9" stroke-width="2" class="ico-crimson-stroke"/>
+                  </svg>
+                  <span data-i18n="ftDropHint">أو اسحب الملفات وأفلتها هنا لإضافتها لقائمة النقل</span>
+                </div>
+                <input id="ft-web-file-inp" type="file" multiple class="hidden" />
+                <input id="ft-web-folder-inp" type="file" webkitdirectory directory multiple class="hidden" />
+              </div>
+
+              <!-- Staged Transfer Queue + Explicit Start Transfer Button (Step 2) -->
+              <div id="ft-queue-box" class="ft-queue-box hidden">
+                <div class="ft-queue-head">
+                  <span id="ft-queue-title" class="ft-queue-title">جاهز للنقل</span>
+                  <button type="button" id="btn-ft-queue-clear" class="chip-btn" style="padding:3px 9px;font-size:11px" data-i18n="ftQueueClearBtn">مسح المحدد</button>
+                </div>
+                <div id="ft-queue-list" class="ft-queue-list"></div>
+                <div id="ft-wait-approval" class="ft-wait-box hidden">
+                  <div class="ft-wait-left">
+                    <span class="ft-wait-dot" aria-hidden="true"></span>
+                    <span id="ft-wait-approval-txt" data-i18n="ftWaitPcApproval">في انتظار الموافقة على الكمبيوتر...</span>
+                  </div>
+                  <button type="button" id="btn-ft-wait-cancel" class="chip-btn" style="padding:4px 10px;font-size:11px" data-i18n="ftCancelBtn">إلغاء</button>
+                </div>
+                <button type="button" id="btn-ft-start" class="chip-btn primary ft-start-btn">
+                  <svg class="sumi-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke-width="2.2"/>
+                  </svg>
+                  <span id="btn-ft-start-lbl" data-i18n="ftStartTransferToPhone">ابدأ النقل للموبايل</span>
+                </button>
+              </div>
+
+              <!-- Live Synchronized Transfer Progress (shown on BOTH PC & Phone while transferring!) -->
+              <div id="ft-progress-box" class="ft-progress-box hidden">
+                <div class="ft-prog-status-row">
+                  <div class="ft-prog-live-left">
+                    <span class="ft-prog-pulse" aria-hidden="true"></span>
+                    <span id="ft-prog-status-lbl" class="ft-prog-status-lbl" data-i18n="ftLiveTransferActive">جاري النقل الآن</span>
+                    <span id="ft-prog-dir-pill" class="ft-prog-dir-pill">--</span>
+                    <span id="ft-prog-mode-pill" class="ft-prog-mode-pill hidden" dir="ltr">LAN 4x</span>
+                  </div>
+                  <button type="button" id="btn-ft-cancel" class="chip-btn" style="padding:3px 10px;font-size:11px;flex-shrink:0" data-i18n="ftCancelBtn">إلغاء</button>
+                </div>
+                <div class="ft-prog-top">
+                  <span id="ft-prog-name" class="ft-prog-name">--</span>
+                  <span id="ft-prog-speed" class="ft-prog-speed" dir="ltr">0 MB/s • 0%</span>
+                </div>
+                <div class="ft-prog-track"><div id="ft-prog-fill" class="ft-prog-fill" style="width:0%"></div></div>
+                <div class="ft-prog-bottom">
+                  <span id="ft-prog-sub" class="ft-prog-sub" dir="ltr">0 MB / 0 MB</span>
+                  <span id="ft-prog-eta" class="ft-prog-eta" dir="ltr"></span>
+                </div>
+              </div>
+
+              <!-- Shared / Received Files List -->
+              <div id="ft-list" class="ft-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. MULTI-AI HUB (ANTIGRAVITY + CLAUDE + CHATGPT + GEMINI) ==================== -->
+        <section id="view-ag" class="view">
+          <div class="bento-grid">
+            <!-- Sleek Multi-AI Switcher Bar with Live Auto-Detect Badges -->
+            <div class="card span-12 ai-switcher-card">
+              <div class="ai-switcher-top">
+                <div class="card-title">
+                  <span class="ico-slot" data-sumi-icon="aiHub"></span>
+                  <span data-i18n="aiHubTitle">مركز الذكاء الاصطناعي (AI)</span>
+                </div>
+                <span id="ai-autodetect-pill" class="badge green">
+                  <span class="ai-pill-dot"></span>
+                  <span id="ai-autodetect-txt">Auto-Detected: 0 / 4</span>
+                </span>
+              </div>
+              <div class="ai-tabs-grid" id="ai-provider-tabs" role="tablist" aria-label="AI Providers">
+                <button type="button" class="ai-tab-btn active" data-ai-tab="antigravity" role="tab" aria-selected="true">
+                  <span class="ai-tab-ico-wrap ag"><span class="ico-slot" data-sumi-icon="aiAntigravity" data-sumi-cls="ai-brand-ico"></span></span>
+                  <span class="ai-tab-meta">
+                    <span class="ai-tab-name">Antigravity</span>
+                    <span class="ai-tab-sub" id="ai-tab-sub-antigravity">--</span>
+                  </span>
+                  <span class="ai-detect-dot" id="ai-dot-antigravity"></span>
+                </button>
+                <button type="button" class="ai-tab-btn" data-ai-tab="claude" role="tab" aria-selected="false">
+                  <span class="ai-tab-ico-wrap claude"><span class="ico-slot" data-sumi-icon="aiClaude" data-sumi-cls="ai-brand-ico"></span></span>
+                  <span class="ai-tab-meta">
+                    <span class="ai-tab-name">Claude</span>
+                    <span class="ai-tab-sub" id="ai-tab-sub-claude">--</span>
+                  </span>
+                  <span class="ai-detect-dot" id="ai-dot-claude"></span>
+                </button>
+                <button type="button" class="ai-tab-btn" data-ai-tab="chatgpt" role="tab" aria-selected="false">
+                  <span class="ai-tab-ico-wrap chatgpt"><span class="ico-slot" data-sumi-icon="aiChatgpt" data-sumi-cls="ai-brand-ico"></span></span>
+                  <span class="ai-tab-meta">
+                    <span class="ai-tab-name">ChatGPT</span>
+                    <span class="ai-tab-sub" id="ai-tab-sub-chatgpt">--</span>
+                  </span>
+                  <span class="ai-detect-dot" id="ai-dot-chatgpt"></span>
+                </button>
+                <button type="button" class="ai-tab-btn" data-ai-tab="gemini" role="tab" aria-selected="false">
+                  <span class="ai-tab-ico-wrap gemini"><span class="ico-slot" data-sumi-icon="aiGemini" data-sumi-cls="ai-brand-ico"></span></span>
+                  <span class="ai-tab-meta">
+                    <span class="ai-tab-name">Gemini</span>
+                    <span class="ai-tab-sub" id="ai-tab-sub-gemini">--</span>
+                  </span>
+                  <span class="ai-detect-dot" id="ai-dot-gemini"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live AI Alerts, Permissions & Multi-Choice Question Cards (All 4 Providers) -->
+            <div id="ai-alerts-hub-card" class="card span-12 ai-alerts-hub-card hidden">
+              <div class="card-head" style="flex-wrap:wrap;gap:8px">
+                <div class="card-title">
+                  <span class="ai-alert-pulse-dot" aria-hidden="true"></span>
+                  <span data-i18n="aiAlertsTitle">تنبيهات وطلبات الـ AI المباشرة</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span id="ai-alerts-count-badge" class="badge green">0</span>
+                  <button type="button" id="btn-ai-alerts-clear" class="chip-btn" style="padding:5px 10px;font-size:11.5px" data-i18n="aiAlertsClearBtn">مسح السجل</button>
+                </div>
+              </div>
+              <div id="ai-alerts-active-list" class="ai-alerts-active-list"></div>
+              <div id="ai-alerts-history-list" class="ai-history-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-Page 1: Antigravity Live Deep Inspector -->
+          <div id="ai-panel-antigravity" class="bento-grid ai-subpanel" style="margin-top:16px">
+            <div class="card span-12">
+              <div class="card-head">
+                <div class="card-title"><span class="ico-slot" data-sumi-icon="aiAntigravity"></span><span data-i18n="agTitle">أنتي جرافيتي لايف</span></div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%">
+                  <select id="sel-ag-session" class="text-input" style="max-width:min(280px,100%);min-width:0;padding:6px 10px"></select>
+                  <span id="ag-live-pill" class="badge green">--</span>
+                </div>
+              </div>
+
+              <div class="ag-orbit-wrap">
+                <div id="ag-orbit-big" class="ag-orbit" style="width:68px;height:68px">
+                  <div class="ag-ring"></div>
+                  <div class="ag-ring-inner" style="width:42px;height:42px"><span class="ico-slot" data-sumi-icon="aiAntigravity" data-sumi-cls="orbit-ico"></span></div>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <h2 id="ag-model-name" style="font-size:20px;font-weight:800">--</h2>
+                    <span id="ag-age-badge" class="badge">--</span>
+                  </div>
+                  <div id="ag-focus-big" style="font-size:14px;color:var(--crimson);font-weight:700;margin-top:6px">--</div>
+                  <div id="ag-prompt-preview" style="font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5"></div>
+                </div>
+              </div>
+
+              <div class="stat-row">
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agCpuLabel">معالج أنتي جرافيتي</div>
+                  <div id="ag-cpu-val" class="stat-val">--%</div>
+                  <div id="ag-proc-val" class="stat-sub">--</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agRamLabel">رام أنتي جرافيتي</div>
+                  <div id="ag-ram-val" class="stat-val">-- MB</div>
+                  <div id="ag-ram-split" class="stat-sub">UI -- • Engine --</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agInputTokens">توكنز الإدخال</div>
+                  <div id="ag-tok-in" class="stat-val">--</div>
+                  <div id="ag-tok-steps" class="stat-sub">--</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agCacheRead">قراءة الكاش</div>
+                  <div id="ag-tok-cache" class="stat-val">--</div>
+                  <div id="ag-tok-hit" class="stat-sub">--</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agOutputTokens">توكنز الإخراج</div>
+                  <div id="ag-tok-out" class="stat-val">--</div>
+                  <div class="stat-sub" data-i18n="agGenerated">مُولَّد</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="agTokensToday">إجمالي اليوم</div>
+                  <div id="ag-tok-today" class="stat-val" style="color:var(--crimson)">--</div>
+                  <div id="ag-tok-today-s" class="stat-sub">--</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Dual Hardware Sparklines -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="agSparkCpu">استهلاك معالج أنتي جرافيتي %</div><span id="spark-cpu-now" class="badge cyan">0%</span></div>
+              <svg id="spark-cpu" class="spark-svg" viewBox="0 0 300 68" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="agSparkRam">استهلاك رام أنتي جرافيتي (MB)</div><span id="spark-ram-now" class="badge purple">0 MB</span></div>
+              <svg id="spark-ram" class="spark-svg" viewBox="0 0 300 68" preserveAspectRatio="none"></svg>
+            </div>
+
+            <!-- Steps + Thinking -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title"><span data-i18n="agSteps">خطوات التنفيذ الحالية</span></div></div>
+              <div id="ag-steps-list" class="steps-list"></div>
+              <div style="margin-top:16px">
+                <div class="card-title" style="margin-bottom:8px"><span data-i18n="agThinking">بيفكر في إيه دلوقتي</span></div>
+                <div id="ag-thinking-box" class="thinking-box">--</div>
+              </div>
+            </div>
+
+            <!-- Recent Tool Calls Feed -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title"><span data-i18n="agRecentTools">الأدوات والأوامر الأخيرة</span></div></div>
+              <div id="ag-tools-feed" class="tool-feed"></div>
+            </div>
+          </div>
+
+          <!-- Sub-Page 2: Dynamic Provider View for Claude / ChatGPT / Gemini -->
+          <div id="ai-panel-external" class="bento-grid ai-subpanel hidden" data-provider="claude" style="margin-top:16px">
+            <div class="card span-12 ai-ext-hero-card">
+              <div class="card-head" style="flex-wrap:wrap;gap:10px">
+                <div class="card-title">
+                  <span id="ai-ext-head-ico" class="ico-slot"></span>
+                  <span id="ai-ext-head-title">Claude</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span id="ai-ext-mode-badge" class="badge">--</span>
+                  <span id="ai-ext-status-pill" class="badge">--</span>
+                  <button type="button" id="btn-ai-ext-open" class="chip-btn primary">
+                    <span class="ico-slot" data-sumi-icon="popout"></span>
+                    <span id="btn-ai-ext-open-lbl" data-i18n="aiOpenWebBtn">فتح على الكمبيوتر</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ag-orbit-wrap">
+                <div id="ai-ext-orbit" class="ag-orbit ai-ext-orbit" style="width:68px;height:68px">
+                  <div class="ag-ring"></div>
+                  <div class="ag-ring-inner" style="width:44px;height:44px"><span id="ai-ext-orbit-ico" class="ico-slot"></span></div>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <h2 id="ai-ext-name" style="font-size:21px;font-weight:900">Claude</h2>
+                    <span id="ai-ext-fg-pill" class="badge green hidden" data-i18n="aiForegroundTag">نشط في المقدمة</span>
+                  </div>
+                  <div id="ai-ext-chat-title" class="ai-ext-chat-title">--</div>
+                  <div id="ai-ext-source-sub" style="font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5">--</div>
+                </div>
+              </div>
+
+              <div class="stat-row ai-ext-stat-row">
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="aiStatCpu">استهلاك المعالج</div>
+                  <div id="ai-ext-cpu-val" class="stat-val">0%</div>
+                  <div id="ai-ext-proc-sub" class="stat-sub">0 processes</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="aiStatRam">استهلاك الرامات</div>
+                  <div id="ai-ext-ram-val" class="stat-val">0 MB</div>
+                  <div id="ai-ext-ram-sub" class="stat-sub">Desktop App</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="aiStatWindows">النوافذ / التبويبات</div>
+                  <div id="ai-ext-win-val" class="stat-val">0</div>
+                  <div id="ai-ext-win-sub" class="stat-sub">--</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="aiStatCli">جلسات اليوم / التوكنز</div>
+                  <div id="ai-ext-cli-val" class="stat-val">0</div>
+                  <div id="ai-ext-cli-sub" class="stat-sub">--</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Brand-Tinted Live Sparklines -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="aiSparkCpu">استهلاك المعالج %</div><span id="ai-ext-spark-cpu-now" class="badge">0%</span></div>
+              <svg id="ai-ext-spark-cpu" class="spark-svg" viewBox="0 0 300 68" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="aiSparkRam">استهلاك الرام (MB)</div><span id="ai-ext-spark-ram-now" class="badge">0 MB</span></div>
+              <svg id="ai-ext-spark-ram" class="spark-svg" viewBox="0 0 300 68" preserveAspectRatio="none"></svg>
+            </div>
+
+            <!-- Auto-Detected Windows / Browser Tabs -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="aiWindowsTitle">النوافذ والتبويبات المكتشفة تلقائياً</div></div>
+              <div id="ai-ext-windows-list" class="ai-win-list"></div>
+            </div>
+
+            <!-- Auto-Detect Sensors & Local CLI Sessions -->
+            <div class="card span-6">
+              <div class="card-head"><div class="card-title" data-i18n="aiCliTitle">جلسات CLI واللقط التلقائي</div></div>
+              <div id="ai-ext-sensors-list" class="ai-sensors-list"></div>
+              <div id="ai-ext-cli-list" class="tool-feed" style="margin-top:12px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. SETTINGS & CONNECTION VIEW ==================== -->
+        <section id="view-connect" class="view">
+          <div class="bento-grid">
+            <!-- App Preferences (Saved & Synced across PC + Phone!) -->
+            <div class="card span-12">
+              <div class="card-head">
+                <div class="card-title">
+                  <!-- Sumi-e Japanese Kamon Crest Wheel -->
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="6.6" stroke-width="1.8" stroke-dasharray="5.2 2.4"/>
+                    <path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5 5l1.9 1.9M17.1 17.1L19 19M19 5l-1.9 1.9M6.9 17.1L5 19" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="3" class="ico-crimson-fill"/>
+                  </svg>
+                  <span data-i18n="prefTitle">تفضيلات التطبيق</span>
+                </div>
+                <span class="badge green" data-i18n="prefSavedBadge">محفوظ تلقائياً</span>
+              </div>
+
+              <div class="pref-list">
+                <!-- Mobile-only 1-tap Background Clipboard (Display Over Other Apps) -->
+                <div class="pref-row hidden" id="pref-row-overlay">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefOverlayTitle">النسخ التلقائي من الخلفية (واتساب وأي تطبيق)</div>
+                    <div class="pref-sub" data-i18n="prefOverlaySub">يسمح للكمبيوتر بقراءة آخر Copy على الموبايل فوراً بدون ما ترجع لـ Knit</div>
+                  </div>
+                  <button type="button" id="btn-overlay-perm" class="chip-btn primary" data-i18n="prefOverlayEnableBtn">تفعيل (ضغطة واحدة)</button>
+                </div>
+
+                <!-- Start with Windows (Desktop PC only — reads/writes real Windows Startup registry!) -->
+                <div class="pref-row" id="pref-row-startup">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefStartWin">تشغيل Knit تلقائياً مع بداية الويندوز</div>
+                    <div class="pref-sub" data-i18n="prefStartWinSub">السماح أو المنع لفتح البرنامج تلقائياً في الخلفية (الـ Tray) أول ما الكمبيوتر يفتح</div>
+                  </div>
+                  <label class="ink-switch">
+                    <input type="checkbox" id="toggle-start-windows" />
+                    <span class="ink-switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Toggle Dark Mode (Midnight Sumi-e) -->
+                <div class="pref-row">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefDarkMode">الوضع الليلي (Dark Mode — حبر ليلي وقمر قرمزي)</div>
+                    <div class="pref-sub" data-i18n="prefDarkModeSub">تبديل فوري بين ورق الأرز الياباني الفاتح والوضع الليلي الداكن (يتحفظ تلقائياً)</div>
+                  </div>
+                  <label class="ink-switch">
+                    <input type="checkbox" id="toggle-dark-mode" />
+                    <span class="ink-switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Toggle Antigravity Tab -->
+                <div class="pref-row">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefShowAg">إظهار صفحة أنتي جرافيتي (Antigravity)</div>
+                    <div class="pref-sub" data-i18n="prefShowAgSub">تحكّم في ظهور أو إخفاء صفحة أنتي جرافيتي على الكمبيوتر والموبايل</div>
+                  </div>
+                  <label class="ink-switch">
+                    <input type="checkbox" id="toggle-show-ag" checked />
+                    <span class="ink-switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Toggle AI Notifications (Master + Sub-Toggles + 1-Tap Test!) -->
+                <div class="pref-row" id="pref-row-ai-notify">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefAiNotify">إشعارات الذكاء الاصطناعي (انتهاء التاسك والـ Permissions)</div>
+                    <div class="pref-sub" data-i18n="prefAiNotifySub">استقبل إشعاراً فورياً على التليفون وداخل Knit لما Antigravity أو أي AI يخلص أو يطلب إذن أو يسأل سؤال</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+                    <button type="button" id="btn-test-ai-notify" class="chip-btn" style="padding:6px 11px;font-size:11.5px" data-i18n="prefAiNotifyTestBtn">تجربة</button>
+                    <label class="ink-switch">
+                      <input type="checkbox" id="toggle-ai-notify" checked />
+                      <span class="ink-switch-slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="pref-sub-group" id="pref-ai-notify-sub">
+                  <div class="pref-row pref-row-sub">
+                    <div class="pref-info">
+                      <div class="pref-name" data-i18n="prefAiNotifyDone">إشعار عند انتهاء التاسك</div>
+                      <div class="pref-sub" data-i18n="prefAiNotifyDoneSub">ينبهك فورًا أول ما الـ AI يخلص شغله ويكون جاهز لردك</div>
+                    </div>
+                    <label class="ink-switch">
+                      <input type="checkbox" id="toggle-ai-notify-done" checked />
+                      <span class="ink-switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="pref-row pref-row-sub">
+                    <div class="pref-info">
+                      <div class="pref-name" data-i18n="prefAiNotifyPrompts">إشعارات الـ Permission والأسئلة (موافقة/رد من التليفون)</div>
+                      <div class="pref-sub" data-i18n="prefAiNotifyPromptsSub">يظهرلك أزرار الموافقة والرفض واختيارات الأسئلة جوا Knit وفي إشعارات التليفون</div>
+                    </div>
+                    <label class="ink-switch">
+                      <input type="checkbox" id="toggle-ai-notify-prompts" checked />
+                      <span class="ink-switch-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Language Switch -->
+                <div class="pref-row">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefLang">لغة البرنامج</div>
+                    <div class="pref-sub" data-i18n="prefLangSub">تبديل فوري لكل النصوص بين العربية والإنجليزية (يتحفظ تلقائياً)</div>
+                  </div>
+                  <div class="audio-mode-banner" id="pref-lang-switch">
+                    <button type="button" class="amb-btn" data-set-lang="ar">العربية</button>
+                    <button type="button" class="amb-btn" data-set-lang="en">English</button>
+                  </div>
+                </div>
+
+                <!-- Background Animation Switch (Desktop PC only — mobile is always locked to ultra-light Eco mode!) -->
+                <div class="pref-row" id="pref-row-eco">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefAnim">خلفية الحبر الياباني التفاعلية (Sumi-e)</div>
+                    <div class="pref-sub" data-i18n="prefAnimSub">تفاعل الخلفية مع السكرول والكليك واللمس — أو تفعيل وضع التوفير Eco</div>
+                  </div>
+                  <div class="audio-mode-banner" id="pref-eco-switch">
+                    <button type="button" class="amb-btn" data-set-eco="0"><span class="ico-slot" data-sumi-icon="bolt"></span><span data-i18n="prefAnimFull">تفاعلي 60fps</span></button>
+                    <button type="button" class="amb-btn" data-set-eco="1"><span class="ico-slot" data-sumi-icon="leaf"></span><span data-i18n="prefAnimEco">ثابت (Eco)</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Discord Dual-Mode Settings -->
+            <div class="card span-7">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4.2 7.2Q12 4 19.8 7.2L21 16.4Q16.2 19.8 12 18.8Q7.8 19.8 3 16.4z" stroke-width="1.9"/><circle cx="9" cy="12.5" r="1.5" class="ico-crimson-fill"/><circle cx="15" cy="12.5" r="1.5" class="ico-crimson-fill"/></svg>
+                  <span data-i18n="dcConfigTitle">إعدادات ديسكورد (اختصارات + RPC)</span>
+                </div>
+                <span id="dc-cfg-badge" class="badge purple">Keybinds + RPC</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+                <div>
+                  <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--crimson)" data-i18n="dcKbSection">1) اختصارات الكيبورد الفورية</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;line-height:1.45" data-i18n-html="dcKbHintHtml"></div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <label style="font-size:12px;color:var(--text-dim)"><span data-i18n="dcMuteKbLabel">اختصار الميوت (Mute)</span> <input id="inp-kb-mute" class="text-input kb-rec" dir="ltr" data-i18n-placeholder="dcKbPh" placeholder="Click & press key..." style="width:100%;margin-top:4px;cursor:pointer" /></label>
+                    <label style="font-size:12px;color:var(--text-dim)"><span data-i18n="dcDeafKbLabel">اختصار الديفن (Deafen)</span> <input id="inp-kb-deafen" class="text-input kb-rec" dir="ltr" data-i18n-placeholder="dcKbPh" placeholder="Click & press key..." style="width:100%;margin-top:4px;cursor:pointer" /></label>
+                    <label style="font-size:12px;color:var(--text-dim)"><span data-i18n="dcDiscKbLabel">اختصار الخروج من الكول (Disconnect)</span> <input id="inp-kb-disconnect" class="text-input kb-rec" dir="ltr" data-i18n-placeholder="dcKbPh" placeholder="Click & press key..." style="width:100%;margin-top:4px;cursor:pointer" /></label>
+                    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px">
+                      <button type="button" class="chip-btn kb-quick" data-key="LAlt" style="padding:4px 8px;font-size:11px">LAlt</button>
+                      <button type="button" class="chip-btn kb-quick" data-key="RAlt" style="padding:4px 8px;font-size:11px">RAlt</button>
+                      <button type="button" class="chip-btn kb-quick" data-key="LCtrl" style="padding:4px 8px;font-size:11px">LCtrl</button>
+                      <button type="button" class="chip-btn kb-quick" data-key="RCtrl" style="padding:4px 8px;font-size:11px">RCtrl</button>
+                      <button type="button" class="chip-btn kb-quick" data-key="Ctrl+Alt" style="padding:4px 8px;font-size:11px">Ctrl+Alt</button>
+                      <button type="button" class="chip-btn kb-quick" data-key="F13" style="padding:4px 8px;font-size:11px">F13</button>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+                      <button id="btn-auto-detect-kb" type="button" class="chip-btn cyan"><span class="ico-slot" data-sumi-icon="bolt"></span><span data-i18n="dcAutoDetectKbBtn">لقط تلقائي من ديسكورد</span></button>
+                      <button id="btn-save-kb" class="chip-btn primary" data-i18n="dcSaveKbBtn">حفظ الاختصارات</button>
+                      <button id="btn-preset-kb" class="chip-btn">Ctrl+Alt+M/D/X</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:var(--ink-indigo)" data-i18n="dcRpcSection">2) ديسكورد Local RPC (حالة لايف)</div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <input id="inp-dc-cid" class="text-input" data-i18n-placeholder="dcClientIdPh" placeholder="Application Client ID" />
+                    <input id="inp-dc-secret" class="text-input" type="password" data-i18n-placeholder="dcClientSecretPh" placeholder="Client Secret" />
+                    <div style="font-size:11px;color:var(--text-muted)"><span data-i18n="dcRedirectHint">Redirect URI:</span><br/><code dir="ltr" style="color:var(--crimson)">http://127.0.0.1:7777/discord/callback</code></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button id="btn-dc-rpc-save" class="chip-btn primary" data-i18n="dcRpcSaveBtn">حفظ وربط RPC</button>
+                      <button id="btn-dc-rpc-disc" class="chip-btn danger" data-i18n="dcRpcDiscBtn">فصل RPC</button>
+                    </div>
+                    <div id="dc-rpc-msg" style="font-size:11.5px;color:var(--amber)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Internet Remote Tunnel (Cloudflare + Tailscale) -->
+            <div class="card span-5">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="8.2" stroke-width="1.8"/><path d="M4.2 12h15.6M12 3.8Q16.2 12 12 20.2M12 3.8Q7.8 12 12 20.2" stroke-width="1.5"/><circle cx="12" cy="12" r="2.1" class="ico-crimson-fill"/></svg>
+                  <span data-i18n="remoteTunnelTitle">Remote Control Over Internet</span>
+                </div>
+                <span id="tunnel-status-badge" class="badge" data-i18n="tunnelStopped">Stopped</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="font-size:12.5px;color:var(--text-dim);margin-bottom:4px" data-i18n="tunnelDesc">Start Cloudflare Tunnel with one click to control your PC over 4G/5G from anywhere with a private link.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button id="btn-tunnel-start" class="chip-btn primary" data-i18n="startTunnel">Start Internet Link</button>
+                  <button id="btn-tunnel-stop" class="chip-btn danger hidden" data-i18n="stopTunnel">Stop Link</button>
+                  <button id="btn-copy-tunnel" class="chip-btn hidden"><span class="ico-slot" data-sumi-icon="scroll"></span><span data-i18n="copyPublicUrlBtn">Copy Internet Link</span></button>
+                  <button id="btn-open-tunnel" class="chip-btn cyan hidden"><span class="ico-slot" data-sumi-icon="popout"></span><span data-i18n="openPublicUrlBtn">Open Link</span></button>
+                </div>
+                <div id="tunnel-url-text" class="mono-url hidden"></div>
+                <div id="tailscale-info" style="font-size:12px;color:var(--jade);margin-top:4px"></div>
+                <div class="pref-row pref-row-sub" id="pref-row-auto-tunnel" style="margin-top:6px">
+                  <div class="pref-info">
+                    <div class="pref-name" data-i18n="prefAutoTunnel">تشغيل رابط الإنترنت تلقائياً مع فتح Knit</div>
+                    <div class="pref-sub" data-i18n="prefAutoTunnelSub">يجهّز رابط 4G/5G تلقائياً ويزامنه مع موبايلك عشان تتصل من برا البيت بضغطة واحدة</div>
+                  </div>
+                  <label class="ink-switch">
+                    <input type="checkbox" id="toggle-auto-tunnel" />
+                    <span class="ink-switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Security PIN & Device Access Control (PC-side visibility + instant token rotation) -->
+            <div class="card span-12" id="sec-card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-2.9 8.5-7 10-4.1-1.5-7-5.4-7-10V6l7-3z"/><circle cx="12" cy="11.5" r="2" class="ico-crimson-fill"/></svg>
+                  <span data-i18n="secCardTitle">الحماية والاقتران (PIN والتوكن)</span>
+                </div>
+                <span class="badge green" data-i18n="secCardBadge">محمي • TLS + Pairing</span>
+              </div>
+              <div class="sec-grid">
+                <div class="sec-box">
+                  <div class="sec-label" data-i18n="secCurrentPinLabel">رمز الحماية الحالي (اضغط للإظهار)</div>
+                  <div id="sec-pin-reveal" class="mono-url sec-pin-pill" dir="ltr">••••••</div>
+                  <div class="sec-hint" data-i18n="secPinHint">تستخدمه عند الدخول من المتصفح أو عبر رابط الإنترنت — بينما تطبيق Knit على الموبايل يقترن بضغطة موافقة واحدة فقط!</div>
+                </div>
+                <div class="sec-box">
+                  <div class="sec-label" data-i18n="secUpdatePinLabel">تغيير رمز PIN أو فصل الأجهزة المقترنة</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <input id="inp-sec-new-pin" class="text-input" type="text" inputmode="numeric" maxlength="12" dir="ltr" style="max-width:170px" data-i18n-placeholder="pinPlaceholder" placeholder="6-digit PIN" />
+                    <button type="button" id="btn-sec-set-pin" class="chip-btn primary" data-i18n="pinUpdateBtn">تحديث PIN</button>
+                    <button type="button" id="btn-sec-rotate-tok" class="chip-btn danger" data-i18n="pinRotateBtn">تغيير رمز الأمان (فصل الأجهزة)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. APP INFO VIEW (KNIT 1.0 BETA) ==================== -->
+        <section id="view-about" class="view">
+          <div class="about-stage">
+            <div class="card about-hero-card">
+              <div class="about-sun-halo" aria-hidden="true"></div>
+              <div class="about-logo-badge">
+                <img src="/icon.svg" alt="Knit Logo" class="about-logo-img" />
+              </div>
+              <div class="about-brand-wrap">
+                <div class="about-knit-title" dir="ltr">
+                  <span class="about-knit-text">Knit</span>
+                  <span class="about-hanko-stamp" aria-hidden="true">印</span>
+                </div>
+                <svg class="about-brush-underline" viewBox="0 0 260 18" fill="none" aria-hidden="true">
+                  <path d="M6 12C68 3 184 4 254 11" stroke="var(--crimson)" stroke-width="4.2" stroke-linecap="round"/>
+                  <path d="M36 15C108 10 186 11 232 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+                </svg>
+              </div>
+
+              <div class="about-meta-row">
+                <span class="about-version-pill">
+                  <span data-i18n="aboutVersionLabel">إصدار السوفتوير:</span>
+                  <strong dir="ltr" data-i18n="aboutVersionValue">Knit 1.0 Beta</strong>
+                </span>
+              </div>
+
+              <div class="about-origin-card" dir="ltr">
+                <div class="about-founder-line">
+                  <span class="about-founder-lbl" data-i18n="aboutFounderLabel">Founder:</span>
+                  <strong class="about-founder-name">Ammar Wael</strong>
+                </div>
+                <div class="about-egypt-line">
+                  <span data-i18n="aboutMadeInEgypt">Made In EGYPT</span>
+                  <!-- Crisp SVG Flag of Egypt (renders razor-sharp on Windows & Android!) -->
+                  <svg class="egypt-flag-svg" viewBox="0 0 30 20" aria-label="Egypt Flag">
+                    <rect width="30" height="6.67" y="0" fill="#ce1126"/>
+                    <rect width="30" height="6.67" y="6.67" fill="#ffffff"/>
+                    <rect width="30" height="6.67" y="13.33" fill="#111111"/>
+                    <path d="M15 7.4l1.5 1.1-.4 3.5-1.1.8-1.1-.8-.4-3.5z" fill="#c09300"/>
+                    <path d="M13.2 8.7h3.6v2.1h-3.6z" fill="#c09300" opacity=".88"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="about-divider" aria-hidden="true"></div>
+
+              <p class="about-beta-desc" data-i18n="aboutBetaMessage">
+                السوفتوير لسة في مرحلة البيتا، لو واجهت أي مشاكل أو باجز تقدر تتواصل معايا وتبلغني فوراً من هنا:
+              </p>
+
+              <div class="about-social-row" dir="ltr">
+                <button type="button" class="social-pill ig" data-social="instagram" title="Instagram">
+                  <span class="social-aura" aria-hidden="true"></span>
+                  <span class="ico-slot" data-sumi-icon="instagram" data-sumi-cls="social-ico"></span>
+                  <span>Instagram</span>
+                </button>
+                <button type="button" class="social-pill rd" data-social="reddit" title="Reddit">
+                  <span class="social-aura" aria-hidden="true"></span>
+                  <span class="ico-slot" data-sumi-icon="reddit" data-sumi-cls="social-ico"></span>
+                  <span>Reddit</span>
+                </button>
+                <button type="button" class="social-pill fb" data-social="facebook" title="Facebook">
+                  <span class="social-aura" aria-hidden="true"></span>
+                  <span class="ico-slot" data-sumi-icon="facebook" data-sumi-cls="social-ico"></span>
+                  <span>Facebook</span>
+                </button>
+                <button type="button" class="social-pill gh" data-social="github" title="GitHub">
+                  <span class="social-aura" aria-hidden="true"></span>
+                  <span class="ico-slot" data-sumi-icon="github" data-sumi-cls="social-ico"></span>
+                  <span>GitHub</span>
+                </button>
+                <button type="button" class="social-pill li" data-social="linkedin" title="LinkedIn">
+                  <span class="social-aura" aria-hidden="true"></span>
+                  <span class="ico-slot" data-sumi-icon="linkedin" data-sumi-cls="social-ico"></span>
+                  <span>LinkedIn</span>
+                </button>
+              </div>
+              <div class="about-contact-hint" data-i18n="aboutContactHint">اختر منصتك المفضلة للتواصل المباشر</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Knit Sumi-e WhatsApp-Style Mobile Attachment Picker Bottom Sheet -->
+  <div id="ft-attach-sheet" class="ft-sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ft-sheet-title">
+    <div class="ft-sheet-card">
+      <div class="ft-sheet-handle" aria-hidden="true"></div>
+      <div class="ft-sheet-head">
+        <div class="ft-sheet-brand">
+          <svg class="sumi-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 7.5a2.2 2.2 0 0 1 2.2-2.2h4l2 2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v7.8a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2z" stroke-width="1.85"/>
+            <path d="M9.5 14.5l2.5-2.5 2.5 2.5" stroke-width="2" class="ico-crimson-stroke"/>
+            <path d="M12 12v4.8" stroke-width="2" class="ico-crimson-stroke"/>
+          </svg>
+          <span id="ft-sheet-title" class="ft-sheet-title" data-i18n="ftSheetTitle">اختر نوع الملفات للنقل</span>
+        </div>
+        <button type="button" id="btn-ft-sheet-close" class="ft-sheet-close" aria-label="Close">×</button>
+      </div>
+      <div class="ft-sheet-grid">
+        <button type="button" class="ft-sheet-tile folder full-span" data-ft-pick="folder">
+          <span class="ft-sheet-ico">
+            <!-- Sumi-e Full Folder & Vermilion Hanko Seal -->
+            <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7.2a2.2 2.2 0 0 1 2.2-2.2h4.2l2 2.3h7.4a2.2 2.2 0 0 1 2.2 2.2v8.1a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.6z" stroke-width="1.85"/>
+              <path d="M7.8 13h8.4" stroke-width="1.65" opacity=".7"/>
+              <rect x="13.8" y="14.4" width="3" height="3" rx="0.7" class="ico-crimson-fill"/>
+            </svg>
+          </span>
+          <span class="ft-sheet-full-meta">
+            <span class="ft-sheet-name" data-i18n="ftPickFolder">مجلد كامل</span>
+            <span class="ft-sheet-sub" data-i18n="ftPickFolderSub">المجلد بكل الملفات والمجلدات الفرعية بداخله</span>
+          </span>
+          <span class="ft-sheet-chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="ft-sheet-tile gallery" data-ft-pick="gallery">
+          <span class="ft-sheet-ico">
+            <!-- Sumi-e Landscape Scroll & Crimson Sun -->
+            <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8.4" cy="8.8" r="2.1" class="ico-crimson-fill"/>
+              <rect x="3" y="4" width="18" height="16" rx="3" stroke-width="1.85"/>
+              <path d="M4.2 17.6l4.6-4.8 3.2 3 4.2-4.6 3.8 4.4" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <span class="ft-sheet-name" data-i18n="ftPickGallery">المعرض</span>
+          <span class="ft-sheet-sub" data-i18n="ftPickGallerySub">صور وفيديوهات</span>
+        </button>
+        <button type="button" class="ft-sheet-tile document" data-ft-pick="document">
+          <span class="ft-sheet-ico">
+            <!-- Sumi-e Washi Scroll & Vermilion Hanko Seal -->
+            <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2.8H6.6a2.1 2.1 0 0 0-2.1 2.1v14.2a2.1 2.1 0 0 0 2.1 2.1h10.8a2.1 2.1 0 0 0 2.1-2.1V8.3z" stroke-width="1.85"/>
+              <path d="M14 2.8v5.5h5.5" stroke-width="1.75"/>
+              <path d="M8.4 12.6h7.2M8.4 16h4.2" stroke-width="1.7"/>
+              <rect x="14.2" y="14.8" width="2.8" height="2.8" rx="0.6" class="ico-crimson-fill"/>
+            </svg>
+          </span>
+          <span class="ft-sheet-name" data-i18n="ftPickDoc">المستندات والملفات</span>
+          <span class="ft-sheet-sub" data-i18n="ftPickDocSub">PDF، ZIP، أي ملف</span>
+        </button>
+        <button type="button" class="ft-sheet-tile video" data-ft-pick="video">
+          <span class="ft-sheet-ico">
+            <!-- Sumi-e Cinema Frame & Crimson Play Seal -->
+            <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.8" y="4.8" width="18.4" height="14.4" rx="3" stroke-width="1.85"/>
+              <path d="M10.2 9.1l5.4 2.9-5.4 2.9z" class="ico-crimson-fill"/>
+              <path d="M6.5 4.8v2.6M17.5 4.8v2.6M6.5 16.6v2.6M17.5 16.6v2.6" stroke-width="1.5" opacity=".65"/>
+            </svg>
+          </span>
+          <span class="ft-sheet-name" data-i18n="ftPickVideo">الفيديوهات</span>
+          <span class="ft-sheet-sub" data-i18n="ftPickVideoSub">مقاطع وأفلام</span>
+        </button>
+        <button type="button" class="ft-sheet-tile audio" data-ft-pick="audio">
+          <span class="ft-sheet-ico">
+            <!-- Sumi-e Shamisen Brush Note & Crimson Petal (Matches Now Playing!) -->
+            <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 17.5V5.6Q15.2 4.6 20.5 3.4V15" stroke-width="1.95"/>
+              <path d="M9.5 9.2Q15 8.1 20.5 7" stroke-width="1.6" class="ico-crimson-stroke"/>
+              <ellipse cx="6.8" cy="18" rx="2.8" ry="2.1" transform="rotate(-16 6.8 18)" class="ico-crimson-fill"/>
+              <ellipse cx="17.8" cy="15.8" rx="2.8" ry="2.1" transform="rotate(-16 17.8 15.8)" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="ft-sheet-name" data-i18n="ftPickAudio">الصوتيات</span>
+          <span class="ft-sheet-sub" data-i18n="ftPickAudioSub">موسيقى وتسجيلات</span>
+        </button>
+      </div>
+      <div class="ft-sheet-foot">
+        <span class="live-dot-pip"></span>
+        <span data-i18n="ftSheetFoot">واي فاي محلي 100% • 0 ميجا نت • حتى 100 جيجا للملف</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Live Transfer Mini-Pill (shown ONLY while transferring and viewing another tab!) -->
+  <button type="button" id="ft-live-floating-pill" class="ft-live-floating-pill hidden" title="Open File Transfer">
+    <span class="ft-prog-pulse" aria-hidden="true"></span>
+    <span class="ft-flt-meta">
+      <span id="ft-flt-title" class="ft-flt-title">--</span>
+      <span id="ft-flt-sub" class="ft-flt-sub" dir="ltr">0 MB/s • 0%</span>
+    </span>
+    <span class="ft-flt-bar"><span id="ft-flt-fill" class="ft-flt-fill" style="width:0%"></span></span>
+  </button>
+
+  <!-- ==================== MOBILE FLOATING BOTTOM DOCK ==================== -->
+  <nav class="mobile-dock" id="mobile-dock">
+    <button class="dock-btn active" data-view="hub">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="4.6" class="ico-wash"/><path d="M2.4 6.2Q12 8.8 21.6 6.2" stroke-width="2.4" class="ico-crimson-stroke"/><path d="M4.6 10.6h14.8" stroke-width="1.9"/><path d="M7.6 7.5L6.8 21M16.4 7.5L17.2 21" stroke-width="2"/><path d="M12 7.6v3" stroke-width="2.2" class="ico-crimson-stroke"/></svg>
+      <span data-i18n="dockHub">التحكم</span>
+    </button>
+    <button class="dock-btn" data-view="pc">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.8" cy="9" r="2.2" class="ico-crimson-fill"/><path d="M3 6.4c0-1.2 1-2.1 2.2-2.1h13.6c1.2 0 2.2.9 2.2 2.1v8.8c0 1.2-1 2.1-2.2 2.1H5.2c-1.2 0-2.2-.9-2.2-2.1z" stroke-width="1.9"/><path d="M4.2 15Q8.5 11 12.6 13.8T19.8 13.4" stroke-width="1.5" opacity=".78"/><path d="M8.2 20.8Q12 19.6 15.8 20.8M12 17.3v2.8" stroke-width="2"/></svg>
+      <span data-i18n="dockPc">كمبيوتر</span>
+    </button>
+    <button class="dock-btn" data-view="phone">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11.2" r="4.2" class="ico-wash"/><rect x="6.2" y="2.2" width="11.6" height="19.6" rx="3" stroke-width="1.9"/><path d="M9.8 5.2h4.4" stroke-width="1.6"/><path d="M8.6 14.2L15.4 8.6" stroke-width="1.8" class="ico-crimson-stroke"/><circle cx="12" cy="18.2" r="1.45" class="ico-crimson-fill"/></svg>
+      <span data-i18n="dockPhone">موبايل</span>
+    </button>
+    <button class="dock-btn" data-view="cam">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" class="ico-wash"/><path d="M18.6 7.8A7.6 7.6 0 1 0 19.4 13.8" stroke-width="2.1"/><circle cx="12" cy="12" r="2.1" class="ico-crimson-fill"/><path d="M18.8 4.6l2.4-1.4M17.8 6.8l3.2-.8" stroke-width="1.7" class="ico-crimson-stroke"/></svg>
+      <span data-i18n="dockCam">كاميرا</span>
+    </button>
+    <button class="dock-btn" data-view="files">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2.2 2.2 0 0 1 2.2-2.2h4l2 2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v7.8a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2z" stroke-width="1.85"/><path d="M9.5 14.5l2.5-2.5 2.5 2.5" stroke-width="2" class="ico-crimson-stroke"/><path d="M12 12v4.8" stroke-width="2" class="ico-crimson-stroke"/></svg>
+      <span data-i18n="dockFiles">ملفات</span>
+      <span id="dock-files-badge" class="ai-dock-badge hidden">0</span>
+    </button>
+    <button class="dock-btn" data-view="ag">
+      <span class="ico-slot" data-sumi-icon="aiHub" data-sumi-cls="nav-ico"></span>
+      <span data-i18n="dockAg">AI</span>
+      <span id="dock-ai-alert-badge" class="ai-dock-badge hidden">0</span>
+    </button>
+    <button class="dock-btn" data-view="connect">
+      <svg class="sumi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.6" stroke-width="1.8" stroke-dasharray="5.2 2.4"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5 5l1.9 1.9M17.1 17.1L19 19M19 5l-1.9 1.9M6.9 17.1L5 19" stroke-width="2"/><circle cx="12" cy="12" r="3" class="ico-crimson-fill"/></svg>
+      <span data-i18n="dockConnect">الإعدادات</span>
+    </button>
+    <button class="dock-btn" data-view="about">
+      <span class="ico-slot" data-sumi-icon="infoSeal" data-sumi-cls="nav-ico"></span>
+      <span data-i18n="dockAbout">عن التطبيق</span>
+    </button>
+  </nav>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Runtime secrets, user configs & generated TLS certificates (NEVER commit!)
+config.json
+build/config.json
+certs/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+
+# Android signing keystores & mapping files (NEVER commit!)
+*.keystore
+*.jks
+r8-mapping.txt
+
+# Build outputs, staging artifacts & compiled local binaries
+dist/
+build/stage/
+build/apk-work/
+scratch/
+github-ready/
+*.kbc
+*.apk
+*.aab
+*.exe
+*.pdb
+*.log
+
+# WebView2 local runtime DLLs copied next to Knit.exe during local builds
+Microsoft.Web.WebView2.Core.dll
+Microsoft.Web.WebView2.WinForms.dll
+WebView2Loader.dll
+
+# Keep only the 3 required Virtual Camera COM DLLs in vcam/
+*.dll
+!vcam/KnitCameraSource.dll
+!vcam/UnityCaptureFilter32.dll
+!vcam/UnityCaptureFilter64.dll
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,32 @@
+{
+  "name": "knit-app",
+  "version": "1.0.0",
+  "description": "Open-source, ultra-lightweight bidirectional Windows PC ↔ Android Phone Control Suite: Remote PC, 1080p Virtual Webcam, Phone Mirror, AI Hub & Local File Transfer",
+  "license": "GPL-3.0-or-later",
+  "author": "Ammar Wael <https://github.com/ammarwaelai>",
+  "homepage": "https://github.com/ammarwaelai/Knit-App#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ammarwaelai/Knit-App.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ammarwaelai/Knit-App/issues"
+  },
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/security-audit.mjs",
+    "test:security": "node tests/security-audit.mjs",
+    "build-native": "powershell -ExecutionPolicy Bypass -File native/build.ps1",
+    "build:windows": "powershell -ExecutionPolicy Bypass -File build/build-windows.ps1",
+    "build:android": "powershell -ExecutionPolicy Bypass -File build/build-apk.ps1"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

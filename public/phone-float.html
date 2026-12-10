@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knit — Floating Phone</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/knit-icon.png?v=knit1beta" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=knit1beta" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100vw; height: 100vh;
+      background: #0b090a; overflow: hidden;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #f5ede0;
+    }
+    #stage {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #000; outline: none;
+    }
+    canvas {
+      width: 100vw; height: 100vh;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+    }
+    #hud {
+      position: fixed; top: 10px; right: 10px; z-index: 10;
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 8px; border-radius: 999px;
+      background: rgba(16, 12, 13, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 245, 232, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0.24;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    body:hover #hud, #hud:hover, #hud:focus-within { opacity: 0.98; }
+    #hud button {
+      width: 30px; height: 30px; border-radius: 999px;
+      border: 1px solid rgba(255, 245, 232, 0.18);
+      background: rgba(255, 248, 238, 0.09); color: #f9f3e7;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    #hud button:hover {
+      background: rgba(200, 35, 44, 0.55);
+      border-color: rgba(248, 113, 113, 0.7);
+      color: #fff;
+    }
+    #hud button:active { transform: scale(0.92); }
+    #hud button.active {
+      background: rgba(200, 35, 44, 0.72);
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fff;
+    }
+    #hud svg { width: 15px; height: 15px; pointer-events: none; }
+    #waiting {
+      position: fixed; inset: 0; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 24px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, #231416, #0b090a 72%);
+      transition: opacity 0.25s ease;
+    }
+    #waiting.hidden { opacity: 0; pointer-events: none; }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%; background: #c8232c;
+      box-shadow: 0 0 22px #c8232c;
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(0.82); opacity: 0.6; } 50% { transform: scale(1.24); opacity: 1; } }
+    .wait-title { font-size: 15px; font-weight: 700; color: #f8f0e6; }
+    .wait-sub { font-size: 12px; color: rgba(245, 237, 224, 0.68); max-width: 280px; line-height: 1.5; }
+    .btn-start {
+      margin-top: 6px; padding: 9px 18px; border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: linear-gradient(135deg, #c8232c, #8e171f);
+      color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(200, 35, 44, 0.35);
+    }
+    .btn-start:hover { filter: brightness(1.1); }
+    #toast {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(18px);
+      z-index: 20; padding: 7px 14px; border-radius: 999px;
+      background: rgba(18, 14, 15, 0.92); color: #f8f0e6;
+      border: 1px solid rgba(255, 245, 232, 0.2);
+      font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    #toast.err { border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
+    .ripple {
+      position: fixed; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+      border-radius: 50%; border: 2px solid rgba(248, 113, 113, 0.85);
+      pointer-events: none; z-index: 9;
+      animation: rip 0.36s ease-out forwards;
+    }
+    @keyframes rip { from { transform: scale(0.4); opacity: 0.95; } to { transform: scale(2.1); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div id="stage" tabindex="0">
+    <canvas id="c" width="1" height="1"></canvas>
+  </div>
+
+  <div id="hud" aria-label="Floating Phone Controls">
+    <button type="button" id="btn-back" title="Back (Right-Click)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" id="btn-home" title="Home (Middle-Click)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+    <button type="button" id="btn-recents" title="Recents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <button type="button" id="btn-audio" class="active" title="Phone Audio on PC">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+    <button type="button" id="btn-shot" title="Screenshot to Pictures/Knit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <button type="button" id="btn-pin" class="active" title="Always on Top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+    </button>
+  </div>
+
+  <div id="waiting">
+    <div class="dot"></div>
+    <div class="wait-title" id="wait-title">Knit Floating Phone</div>
+    <div class="wait-sub" id="wait-sub">Waiting for Phone Mirror stream... Click Start Mirror or start mirroring from Knit.</div>
+    <button type="button" class="btn-start" id="btn-start-mirror">Start Mirror</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const waiting = document.getElementById('waiting');
+    const toastEl = document.getElementById('toast');
+    const btnPin = document.getElementById('btn-pin');
+    const btnAudio = document.getElementById('btn-audio');
+    const btnStartMirror = document.getElementById('btn-start-mirror');
+    const qs = new URLSearchParams(location.search);
+    const token = qs.get('token') || localStorage.getItem('nexus_token') || '';
+    if (qs.get('token')) {
+      try { localStorage.setItem('nexus_token', token); } catch {}
+      try {
+        qs.delete('token');
+        const nextSearch = qs.toString();
+        history.replaceState({}, '', location.pathname + (nextSearch ? '?' + nextSearch : '') + location.hash);
+      } catch {}
+    }
+    const isAr = (localStorage.getItem('nexus_lang') || 'en') === 'ar';
+
+    if (isAr) {
+      document.title = 'Knit — نافذة الموبايل العائمة';
+      document.getElementById('wait-title').textContent = 'نافذة الموبايل العائمة';
+      document.getElementById('wait-sub').textContent = 'في انتظار شاشة الموبايل... اضغط تشغيل العرض أو ابدأه من Knit.';
+      btnStartMirror.textContent = 'تشغيل عرض الشاشة';
+      document.getElementById('btn-back').title = 'رجوع (كليك يمين)';
+      document.getElementById('btn-home').title = 'الرئيسية (الزر الأوسط)';
+      document.getElementById('btn-recents').title = 'التطبيقات الأخيرة';
+      btnAudio.title = 'صوت الموبايل على الكمبيوتر';
+      document.getElementById('btn-shot').title = 'سكرين شوت في Pictures/Knit';
+      btnPin.title = 'تثبيت فوق النوافذ دائماً';
+    }
+
+    let toastTimer = null;
+    function showToast(msg, kind = '') {
+      toastEl.textContent = msg;
+      toastEl.className = 'show' + (kind ? ' ' + kind : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = ''; }, 2400);
+    }
+
+    let ws = null;
+    let dec = null, decCodec = '', cfgChunk = null, needKey = true, ts = 0;
+    let decodingPng = false;
+    let lastOrient = '';
+    let isPinned = true;
+    let shotBusy = false;
+    let phoneAudioOn = (() => { try { return localStorage.getItem('knit_phone_audio') !== '0'; } catch { return true; } })();
+    let audioCtx = null, audioNextT = 0;
+
+    function ensureAudioCtx() {
+      if (!phoneAudioOn) return null;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC({ latencyHint: 'interactive' });
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch { return null; }
+    }
+    function playAudioPcm(sr, ch, pcm) {
+      if (!phoneAudioOn) return;
+      const ac = ensureAudioCtx();
+      if (!ac || ac.state !== 'running') return;
+      const c = Math.max(1, Math.min(2, ch || 2));
+      const rate = Math.max(8000, Math.min(96000, sr || 48000));
+      const frames = Math.floor(pcm.byteLength / (c * 2));
+      if (frames <= 0) return;
+      const dv = new DataView(pcm.buffer, pcm.byteOffset, frames * c * 2);
+      const ab = ac.createBuffer(c, frames, rate);
+      if (c === 2) {
+        const l = ab.getChannelData(0), r = ab.getChannelData(1);
+        for (let i = 0; i < frames; i++) { l[i] = dv.getInt16(i * 4, true) / 32768; r[i] = dv.getInt16(i * 4 + 2, true) / 32768; }
+      } else {
+        const l = ab.getChannelData(0);
+        for (let i = 0; i < frames; i++) l[i] = dv.getInt16(i * 2, true) / 32768;
+      }
+      const now = ac.currentTime;
+      if (audioNextT < now + 0.015 || audioNextT > now + 0.24) audioNextT = now + 0.055;
+      const src = ac.createBufferSource();
+      src.buffer = ab;
+      src.connect(ac.destination);
+      try { src.start(audioNextT); } catch {}
+      audioNextT += ab.duration;
+    }
+    function syncAudioBtn() {
+      btnAudio.classList.toggle('active', phoneAudioOn);
+      btnAudio.innerHTML = phoneAudioOn
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    }
+    syncAudioBtn();
+
+    function wsSend(obj) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+    }
+
+    function postHost(obj) {
+      try { window.chrome?.webview?.postMessage(JSON.stringify(obj)); } catch {}
+    }
+
+    function onVideoSize(w, h) {
+      if (w <= 10 || h <= 10) return;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const orient = w > h ? 'land' : 'port';
+      if (orient !== lastOrient) {
+        lastOrient = orient;
+        const targetW = orient === 'land' ? 680 : 380;
+        const targetH = Math.max(250, Math.min(780, Math.round(targetW * (h / w))));
+        postHost({ type: 'resize', w: targetW, h: targetH });
+      }
+    }
+
+    function extractCodec(bytes) {
+      for (let i = 0; i < bytes.length - 6; i++) {
+        const s3 = bytes[i] === 0 && bytes[i + 1] === 0 && bytes[i + 2] === 1;
+        const s4 = bytes[i] === 0 && bytes[i + 1] === 0 && bytes[i + 2] === 0 && bytes[i + 3] === 1;
+        if (s3 || s4) {
+          const o = i + (s4 ? 4 : 3);
+          if ((bytes[o] & 0x1f) === 7) {
+            const hx = (b) => b.toString(16).padStart(2, '0').toUpperCase();
+            return `avc1.${hx(bytes[o + 1])}${hx(bytes[o + 2])}${hx(bytes[o + 3])}`;
+          }
+        }
+      }
+      return 'avc1.42E01E';
+    }
+
+    function initDec(codec) {
+      try { dec?.close(); } catch {}
+      decCodec = codec;
+      dec = new VideoDecoder({
+        output: (f) => {
+          onVideoSize(f.displayWidth, f.displayHeight);
+          ctx.drawImage(f, 0, 0);
+          f.close();
+          waiting.classList.add('hidden');
+        },
+        error: () => {
+          needKey = true;
+          if (decCodec || cfgChunk) {
+            try { initDec(decCodec || extractCodec(cfgChunk)); } catch {}
+            wsSend({ type: 'android_reset_video' });
+          }
+        },
+      });
+      dec.configure({ codec, optimizeForLatency: true, hardwareAcceleration: 'prefer-software' });
+      needKey = true;
+    }
+
+    function decodeH264(flags, data) {
+      if (typeof VideoDecoder === 'undefined') return;
+      const isCfg = (flags & 1) !== 0;
+      const isKey = (flags & 2) !== 0;
+      if (isCfg && !isKey) {
+        cfgChunk = new Uint8Array(data);
+        initDec(extractCodec(cfgChunk));
+        return;
+      }
+      if (isCfg && isKey) {
+        const c = extractCodec(data);
+        if (!dec || dec.state !== 'configured' || decCodec !== c) initDec(c);
+      }
+      if (!dec || dec.state !== 'configured') {
+        if (cfgChunk) initDec(extractCodec(cfgChunk));
+        else return;
+      }
+      if (needKey && !isKey) return;
+      let payload = data;
+      if (isKey && !isCfg && cfgChunk) {
+        payload = new Uint8Array(cfgChunk.length + data.length);
+        payload.set(cfgChunk, 0);
+        payload.set(data, cfgChunk.length);
+      }
+      // NEVER silently drop a single H.264 delta (P) frame — dropping any P-frame corrupts all subsequent frames
+      // into green macroblocks until the next IDR keyframe! Only reset cleanly on an extreme stall (>24 queued frames).
+      if (!isKey && dec.decodeQueueSize > 24) {
+        needKey = true;
+        wsSend({ type: 'android_reset_video' });
+        return;
+      }
+      try {
+        ts += 16667;
+        dec.decode(new EncodedVideoChunk({ type: isKey ? 'key' : 'delta', timestamp: ts, data: payload }));
+        if (isKey) needKey = false;
+      } catch {
+        needKey = true;
+        wsSend({ type: 'android_reset_video' });
+      }
+    }
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const q = token ? `?token=${encodeURIComponent(token)}` : '';
+      ws = new WebSocket(`${proto}//${location.host}/ws${q}`);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => {
+        wsSend({ type: 'sub_phone_screen', enabled: true });
+        wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn });
+      };
+      ws.onmessage = (ev) => {
+        if (ev.data instanceof ArrayBuffer) {
+          const view = new Uint8Array(ev.data);
+          if (view[0] === 0x07 && view.byteLength > 6) {
+            const dv = new DataView(ev.data);
+            playAudioPcm(dv.getUint32(1, false), view[5] || 2, view.subarray(6));
+            return;
+          }
+          if (view[0] === 0x02) {
+            decodeH264(view[1], view.subarray(2));
+          } else if (view[0] === 0x03 && !decodingPng) {
+            decodingPng = true;
+            createImageBitmap(new Blob([view.subarray(1)], { type: 'image/png' })).then((bmp) => {
+              onVideoSize(bmp.width, bmp.height);
+              ctx.drawImage(bmp, 0, 0);
+              bmp.close();
+              waiting.classList.add('hidden');
+            }).catch(() => {}).finally(() => { decodingPng = false; });
+          }
+          return;
+        }
+        try {
+          const m = JSON.parse(ev.data);
+          if (m.type === 'android_stopped') {
+            try { dec?.close(); } catch {}
+            dec = null; cfgChunk = null; needKey = true;
+            waiting.classList.remove('hidden');
+          }
+        } catch {}
+      };
+      ws.onclose = () => setTimeout(connect, 1200);
+    }
+
+    function phoneNorm(e) {
+      const r = canvas.getBoundingClientRect();
+      let left = r.left, top = r.top, w = Math.max(1, r.width), h = Math.max(1, r.height);
+      if (canvas.width > 1 && canvas.height > 1) {
+        const srcA = canvas.width / canvas.height;
+        const boxA = w / h;
+        if (boxA > srcA) { const dw = h * srcA; left += (w - dw) / 2; w = dw; }
+        else { const dh = w / srcA; top += (h - dh) / 2; h = dh; }
+      }
+      return {
+        nx: Math.max(0, Math.min(1, (e.clientX - left) / Math.max(1, w))),
+        ny: Math.max(0, Math.min(1, (e.clientY - top) / Math.max(1, h))),
+      };
+    }
+
+    let down = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      stage.focus({ preventScroll: true });
+      if (e.button === 2) { wsSend({ type: 'android_key', keycode: 4 }); return; }
+      if (e.button === 1) { wsSend({ type: 'android_key', keycode: 3 }); return; }
+      canvas.setPointerCapture(e.pointerId);
+      down = true;
+      const { nx, ny } = phoneNorm(e);
+      const rip = document.createElement('div');
+      rip.className = 'ripple';
+      rip.style.left = e.clientX + 'px';
+      rip.style.top = e.clientY + 'px';
+      document.body.appendChild(rip);
+      setTimeout(() => rip.remove(), 380);
+      wsSend({ type: 'android_touch', action: 0, nx, ny });
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const { nx, ny } = phoneNorm(e);
+      wsSend({ type: 'android_touch', action: 2, nx, ny });
+    });
+    function releasePtr(e) {
+      if (!down) return;
+      down = false;
+      const { nx, ny } = phoneNorm(e);
+      wsSend({ type: 'android_touch', action: 1, nx, ny });
+    }
+    canvas.addEventListener('pointerup', releasePtr);
+    canvas.addEventListener('pointercancel', releasePtr);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const { nx, ny } = phoneNorm(e);
+      wsSend({ type: 'android_scroll', nx, ny, hx: -Math.sign(e.deltaX) * 0.25, vy: -Math.sign(e.deltaY) * 0.35 });
+    }, { passive: false });
+
+    const SPECIAL_KEYS = {
+      Backspace: 67, Escape: 4, Tab: 61, Delete: 112,
+      ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22,
+      Home: 122, End: 123, PageUp: 92, PageDown: 93,
+    };
+    const CTRL_MAP = { KeyA: 29, KeyC: 31, KeyV: 50, KeyX: 52, KeyZ: 54 };
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const kc = CTRL_MAP[e.code];
+        if (kc) {
+          e.preventDefault();
+          if (e.code === 'KeyV') {
+            navigator.clipboard?.readText().then((txt) => {
+              if (txt) wsSend({ type: 'android_text', text: txt });
+              else wsSend({ type: 'android_key', keycode: 50, metaState: 0x3000 });
+            }).catch(() => wsSend({ type: 'android_key', keycode: 50, metaState: 0x3000 }));
+            return;
+          }
+          wsSend({ type: 'android_key', keycode: kc, metaState: 0x3000 });
+          return;
+        }
+      }
+      if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        if (e.shiftKey) wsSend({ type: 'android_key', keycode: 66, metaState: 0 });
+        else wsSend({ type: 'android_enter' });
+        return;
+      }
+      const sp = SPECIAL_KEYS[e.key];
+      if (sp) { e.preventDefault(); wsSend({ type: 'android_key', keycode: sp }); return; }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+        e.preventDefault();
+        wsSend({ type: 'android_text', text: e.key });
+      }
+    }, true);
+
+    document.getElementById('btn-back').onclick = () => wsSend({ type: 'android_key', keycode: 4 });
+    document.getElementById('btn-home').onclick = () => wsSend({ type: 'android_key', keycode: 3 });
+    document.getElementById('btn-recents').onclick = () => wsSend({ type: 'android_key', keycode: 187 });
+    btnAudio.onclick = async () => {
+      phoneAudioOn = !phoneAudioOn;
+      try { localStorage.setItem('knit_phone_audio', phoneAudioOn ? '1' : '0'); } catch {}
+      syncAudioBtn();
+      if (phoneAudioOn) ensureAudioCtx();
+      else if (audioCtx && audioCtx.state === 'running') { audioNextT = 0; audioCtx.suspend().catch(() => {}); }
+      wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn });
+      try {
+        await fetch('/api/android/stream/audio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Nexus-Token': token } : {}) },
+          body: JSON.stringify({ enabled: phoneAudioOn }),
+        });
+      } catch {}
+      showToast(isAr ? (phoneAudioOn ? 'تم تشغيل صوت الموبايل' : 'تم كتم صوت الموبايل') : (phoneAudioOn ? 'Phone Audio: ON' : 'Phone Audio: OFF'), 'ok');
+    };
+    canvas.addEventListener('pointerdown', () => { if (phoneAudioOn) ensureAudioCtx(); }, { passive: true });
+    btnPin.onclick = () => {
+      isPinned = !isPinned;
+      btnPin.classList.toggle('active', isPinned);
+      postHost({ type: 'topmost', value: isPinned });
+      showToast(isAr ? (isPinned ? 'مثبتة فوق كل النوافذ' : 'تم فك التثبيت') : (isPinned ? 'Always on Top: ON' : 'Always on Top: OFF'));
+    };
+
+    document.getElementById('btn-shot').onclick = async () => {
+      if (shotBusy) return;
+      shotBusy = true;
+      try {
+        const hasFrame = canvas.width > 10 && canvas.height > 10 && waiting.classList.contains('hidden');
+        const dataUrl = hasFrame ? canvas.toDataURL('image/png') : '';
+        stage.style.transition = 'filter 0.12s ease';
+        stage.style.filter = 'brightness(1.5)';
+        setTimeout(() => { stage.style.filter = ''; }, 130);
+        const res = await fetch('/api/android/screenshot/save-as', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Nexus-Token': token } : {}) },
+          body: JSON.stringify({ dataUrl }),
+        });
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error || 'Screenshot failed');
+        const where = j.dir || j.filePath || 'Pictures/Knit';
+        showToast(isAr ? `تم الحفظ في: ${where}` : `Saved to: ${where}`, 'ok');
+      } catch (e) {
+        showToast(e.message || 'Screenshot failed', 'err');
+      } finally {
+        shotBusy = false;
+      }
+    };
+
+    btnStartMirror.onclick = async () => {
+      try {
+        btnStartMirror.disabled = true;
+        const headers = { 'Content-Type': 'application/json', ...(token ? { 'X-Nexus-Token': token } : {}) };
+        const devRes = await fetch('/api/android/devices', { headers });
+        const devData = await devRes.json();
+        const devs = devData.devices || [];
+        const preferredSerial = qs.get('serial') || '';
+        const serial = (preferredSerial && devs.some((d) => d.serial === preferredSerial))
+          ? preferredSerial
+          : (devs[0]?.serial || undefined);
+        const r = await fetch('/api/android/stream/start', { method: 'POST', headers, body: JSON.stringify({ serial, maxSize: 1280, maxFps: 60, bitRate: 6000000, audio: phoneAudioOn }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Failed to start mirror');
+        showToast(isAr ? 'جاري عرض شاشة الموبايل...' : 'Starting Phone Mirror...', 'ok');
+      } catch (e) {
+        showToast(e.message || 'Failed to start mirror', 'err');
+      } finally {
+        btnStartMirror.disabled = false;
+      }
+    };
+
+    connect();
+  </script>
+</body>
+</html>

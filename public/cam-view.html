@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knit — Clean Live Camera Feed</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/knit-icon.png?v=knit1beta" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=knit1beta" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw; height: 100vh;
+      background: #000; overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif; color: #f5ede0;
+    }
+    #stage {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      overflow: hidden; background: #000;
+    }
+    canvas {
+      position: absolute; inset: 0;
+      width: 100vw; height: 100vh;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+      transition: filter 0.08s linear;
+    }
+    canvas.fit-mode { object-fit: contain; }
+    #vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      opacity: 0; transition: opacity 0.1s linear;
+    }
+    #hud {
+      position: fixed; top: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 999px;
+      background: rgba(16, 13, 11, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 245, 232, 0.18);
+      opacity: 0; transition: opacity 0.22s ease;
+    }
+    body:hover #hud, #hud:hover { opacity: 0.96; }
+    #hud button {
+      border: 1px solid rgba(255, 245, 232, 0.2);
+      background: rgba(255, 248, 238, 0.12); color: #f9f3e7;
+      border-radius: 999px; padding: 5px 11px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    #hud button:hover, #hud button.active {
+      background: rgba(200, 35, 44, 0.55); border-color: rgba(248, 113, 113, 0.7); color: #fff;
+    }
+    #waiting {
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center; z-index: 5;
+      background: radial-gradient(circle at center, #1f1916, #0b0908);
+      transition: opacity 0.3s ease;
+    }
+    #waiting.hidden { opacity: 0; pointer-events: none; }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%; background: #c8232c; margin: 0 auto 14px;
+      box-shadow: 0 0 24px #c8232c; animation: p 1.4s infinite ease-in-out;
+    }
+    @keyframes p { 0%,100% { transform: scale(0.8); opacity: .6; } 50% { transform: scale(1.25); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c"></canvas>
+  </div>
+  <div id="vignette"></div>
+  <div id="hud">
+    <button type="button" id="btn-fit" class="active">Fill</button>
+    <button type="button" id="btn-fs">Fullscreen</button>
+  </div>
+  <div id="waiting">
+    <div>
+      <div class="dot"></div>
+      <div style="font-size:15px;font-weight:700">Knit Clean Live Camera</div>
+      <div style="font-size:12px;opacity:.65;margin-top:6px">Waiting for Phone Camera stream... (Double-click for fullscreen)</div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const vignetteEl = document.getElementById('vignette');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const waiting = document.getElementById('waiting');
+    const btnFit = document.getElementById('btn-fit');
+    const btnFs = document.getElementById('btn-fs');
+    const qs = new URLSearchParams(location.search);
+    const token = qs.get('token') || localStorage.getItem('nexus_token') || '';
+    if (qs.get('token')) {
+      try { localStorage.setItem('nexus_token', token); } catch {}
+      try { history.replaceState({}, '', location.pathname + location.hash); } catch {}
+    }
+    let ws, decoding = false, dec = null, decCodec = '', cfgChunk = null, needKey = true, ts = 0;
+    let curMirror = false, curRotate = 0, curAutoRotate = 0, fillMode = true;
+    let watchMode = 'h264', lastH264At = 0, lastDecAt = 0, watchStartAt = 0, freezeHits = 0, lastKfReqAt = 0, camOnline = false;
+
+    function getEffRot() {
+      return ((Number(curAutoRotate || 0) + Number(curRotate || 0)) % 360 + 360) % 360;
+    }
+
+    function drawFrame(src, srcW, srcH) {
+      const rot = getEffRot();
+      const isQuarter = rot === 90 || rot === 270;
+      const outW = isQuarter ? srcH : srcW;
+      const outH = isQuarter ? srcW : srcH;
+      if (canvas.width !== outW || canvas.height !== outH) {
+        canvas.width = outW; canvas.height = outH;
+      }
+      if (rot === 0 && !curMirror) {
+        ctx.drawImage(src, 0, 0, srcW, srcH);
+      } else {
+        ctx.save();
+        ctx.translate(outW / 2, outH / 2);
+        if (curMirror) ctx.scale(-1, 1);
+        if (rot) ctx.rotate((rot * Math.PI) / 180);
+        ctx.drawImage(src, -srcW / 2, -srcH / 2, srcW, srcH);
+        ctx.restore();
+      }
+    }
+
+    function switchWatchMode(mode) {
+      const next = mode === 'mjpeg' ? 'mjpeg' : 'h264';
+      if (watchMode === next) return;
+      watchMode = next;
+      if (next === 'mjpeg') {
+        try { dec?.close(); } catch {}
+        dec = null; cfgChunk = null; needKey = true;
+      }
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'cam_watch_mode', mode: next }));
+    }
+
+    function applyTransform() {
+      canvas.style.width = '100vw';
+      canvas.style.height = '100vh';
+      canvas.style.left = '0';
+      canvas.style.top = '0';
+      canvas.style.transform = '';
+      canvas.classList.toggle('fit-mode', !fillMode);
+    }
+
+    function applyImageGrade(img) {
+      if (!img) return;
+      const b = Math.max(0.2, Math.min(2.0, 1 + (Number(img.brightness) || 0) / 140));
+      const c = Math.max(0, Math.min(2.5, (Number(img.contrast ?? 100)) / 100));
+      const s = Math.max(0, Math.min(2.5, (Number(img.saturation ?? 100)) / 100));
+      const v = Math.max(0, Math.min(100, Number(img.vignette) || 0));
+      canvas.style.filter = (b === 1 && c === 1 && s === 1)
+        ? ''
+        : `brightness(${b.toFixed(3)}) contrast(${c.toFixed(3)}) saturate(${s.toFixed(3)})`;
+      if (v > 0) {
+        const inner = Math.max(18, 68 - v * 0.42);
+        const alpha = Math.min(0.92, (v / 100) * 0.88);
+        vignetteEl.style.background = `radial-gradient(ellipse at center, rgba(0,0,0,0) ${inner.toFixed(1)}%, rgba(0,0,0,${alpha.toFixed(3)}) 100%)`;
+        vignetteEl.style.opacity = '1';
+      } else {
+        vignetteEl.style.opacity = '0';
+      }
+    }
+
+    btnFit.onclick = (e) => {
+      e.stopPropagation();
+      fillMode = !fillMode;
+      btnFit.textContent = fillMode ? 'Fill' : 'Fit';
+      btnFit.classList.toggle('active', fillMode);
+      applyTransform();
+    };
+    btnFs.onclick = (e) => {
+      e.stopPropagation();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    function extractCodec(bytes) {
+      for (let i = 0; i < bytes.length - 6; i++) {
+        const s3 = bytes[i] === 0 && bytes[i + 1] === 0 && bytes[i + 2] === 1;
+        const s4 = bytes[i] === 0 && bytes[i + 1] === 0 && bytes[i + 2] === 0 && bytes[i + 3] === 1;
+        if (s3 || s4) {
+          const o = i + (s4 ? 4 : 3);
+          if ((bytes[o] & 0x1f) === 7) {
+            const h = (b) => b.toString(16).padStart(2, '0').toUpperCase();
+            return `avc1.${h(bytes[o + 1])}${h(bytes[o + 2])}${h(bytes[o + 3])}`;
+          }
+        }
+      }
+      return 'avc1.42E01E';
+    }
+
+    function initDec(codec) {
+      try { dec?.close(); } catch {}
+      decCodec = codec;
+      dec = new VideoDecoder({
+        output: (f) => {
+          drawFrame(f, f.displayWidth, f.displayHeight);
+          f.close();
+          lastDecAt = performance.now();
+          freezeHits = 0;
+          waiting.classList.add('hidden');
+        },
+        error: () => {
+          needKey = true;
+          if (decCodec) try { initDec(decCodec); } catch {}
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'cam_remote_ctrl', patch: { requestKeyframe: true } }));
+        },
+      });
+      dec.configure({ codec, optimizeForLatency: true, hardwareAcceleration: 'prefer-software' });
+      needKey = true;
+    }
+
+    setInterval(() => {
+      if (!camOnline || watchMode !== 'h264') return;
+      const now = performance.now();
+      const recvRecent = lastH264At > 0 && (now - lastH264At) < 1100;
+      const stalled = lastDecAt === 0 ? (lastH264At > 0 && (now - watchStartAt) > 1300) : (now - lastDecAt) > 1200;
+      if (recvRecent && stalled) {
+        if (freezeHits < 1) {
+          freezeHits++;
+          needKey = true;
+          if (decCodec) try { initDec(decCodec); } catch {}
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'cam_remote_ctrl', patch: { requestKeyframe: true } }));
+          lastDecAt = now;
+        } else {
+          switchWatchMode('mjpeg');
+        }
+      }
+    }, 500);
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => {
+        watchMode = typeof VideoDecoder === 'undefined' ? 'mjpeg' : 'h264';
+        watchStartAt = performance.now();
+        lastH264At = 0; lastDecAt = 0; freezeHits = 0;
+        ws.send(JSON.stringify({ type: 'cam_watch_start', mode: watchMode }));
+      };
+      ws.onmessage = (ev) => {
+        if (ev.data instanceof ArrayBuffer) {
+          const view = new Uint8Array(ev.data);
+          if (view[0] === 0x05) {
+            if (watchMode === 'mjpeg') return;
+            if (typeof VideoDecoder === 'undefined') { switchWatchMode('mjpeg'); return; }
+            lastH264At = performance.now();
+            if (!watchStartAt) watchStartAt = lastH264At;
+            const flags = view[1], data = view.subarray(2);
+            const isCfg = (flags & 1) !== 0, isKey = (flags & 2) !== 0;
+            if (isCfg && !isKey) { cfgChunk = new Uint8Array(data); initDec(extractCodec(cfgChunk)); return; }
+            if (isCfg && isKey) {
+              const c = extractCodec(data);
+              if (!dec || dec.state !== 'configured' || decCodec !== c) initDec(c);
+            }
+            if (!dec || dec.state !== 'configured' || (needKey && !isKey)) return;
+            if (!isKey && dec.decodeQueueSize > 10) {
+              needKey = true;
+              const now = performance.now();
+              if (now - lastKfReqAt > 1200 && ws.readyState === 1) {
+                lastKfReqAt = now;
+                ws.send(JSON.stringify({ type: 'cam_remote_ctrl', patch: { requestKeyframe: true } }));
+              }
+              return;
+            }
+            let payload = data;
+            if (isKey && !isCfg && cfgChunk) {
+              payload = new Uint8Array(cfgChunk.length + data.length);
+              payload.set(cfgChunk, 0); payload.set(data, cfgChunk.length);
+            }
+            try {
+              dec.decode(new EncodedVideoChunk({ type: isKey ? 'key' : 'delta', timestamp: (ts += 16667), data: payload }));
+              if (isKey) needKey = false;
+            } catch { needKey = true; }
+            return;
+          }
+          if (view[0] === 0x04 && !decoding) {
+            decoding = true;
+            const blob = new Blob([view.subarray(1)], { type: 'image/jpeg' });
+            createImageBitmap(blob).then((bmp) => {
+              drawFrame(bmp, bmp.width, bmp.height);
+              bmp.close();
+              lastDecAt = performance.now();
+              waiting.classList.add('hidden');
+            }).catch(() => {}).finally(() => { decoding = false; });
+          }
+          return;
+        }
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'camera_image_state' && msg.data) {
+            applyImageGrade(msg.data);
+          }
+          const cam = msg.type === 'telemetry' ? msg.data?.camera : (msg.camera || msg.data);
+          if (cam && typeof cam.online === 'boolean') camOnline = cam.online;
+          if (cam?.state) {
+            curMirror = !!cam.state.mirror;
+            curRotate = Number(cam.state.rotate || 0);
+            curAutoRotate = Number(cam.state.autoRotate || 0);
+            applyTransform();
+          }
+          if (cam?.image) applyImageGrade(cam.image);
+          if (cam && cam.online === false) {
+            waiting.classList.remove('hidden');
+            if (watchMode === 'mjpeg' && typeof VideoDecoder !== 'undefined') switchWatchMode('h264');
+            lastH264At = 0; lastDecAt = 0; freezeHits = 0; watchStartAt = 0;
+          }
+        } catch {}
+      };
+      ws.onclose = () => setTimeout(connect, 1500);
+    }
+
+    document.body.ondblclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    applyTransform();
+    connect();
+  </script>
+</body>
+</html>
