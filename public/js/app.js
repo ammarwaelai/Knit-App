@@ -81,7 +81,9 @@ let pcAudioNextTime = 0;
 let phoneAudioEnabled = (() => { try { return localStorage.getItem('knit_phone_audio') !== '0'; } catch { return true; } })();
 let phoneAudioVol = (() => {
   try {
-    const v = Number(localStorage.getItem('knit_phone_audio_vol'));
+    const raw = localStorage.getItem('knit_phone_audio_vol');
+    if (raw === null || raw === '') return 100;
+    const v = Number(raw);
     return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100;
   } catch { return 100; }
 })();
@@ -5172,7 +5174,11 @@ function syncPhoneAudioButtons() {
   setSlotIcon('btn-phone-audio-ico', on ? 'speaker' : 'speakerMute');
   setSlotIcon('btn-hud-phone-audio-ico', on ? 'speaker' : 'speakerMute');
   $('phone-audio-vol-row')?.classList.toggle('hidden', !on);
-  if ($('phone-audio-vol-slider')) $('phone-audio-vol-slider').value = String(phoneAudioVol);
+  const volSl = $('phone-audio-vol-slider');
+  if (volSl) {
+    volSl.value = String(phoneAudioVol);
+    volSl.style.setProperty('--pct', `${phoneAudioVol}%`);
+  }
   if ($('phone-audio-vol-val')) $('phone-audio-vol-val').textContent = `${phoneAudioVol}%`;
 }
 
@@ -5208,6 +5214,7 @@ $('btn-phone-audio')?.addEventListener('click', () => setPhoneAudioEnabled(!phon
 $('btn-hud-phone-audio')?.addEventListener('click', (e) => { e.stopPropagation(); setPhoneAudioEnabled(!phoneAudioEnabled, true); });
 $('phone-audio-vol-slider')?.addEventListener('input', (e) => {
   phoneAudioVol = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+  e.target.style.setProperty('--pct', `${phoneAudioVol}%`);
   if ($('phone-audio-vol-val')) $('phone-audio-vol-val').textContent = `${phoneAudioVol}%`;
   try { localStorage.setItem('knit_phone_audio_vol', String(phoneAudioVol)); } catch {}
   applyPhoneAudioGain();
@@ -5215,6 +5222,24 @@ $('phone-audio-vol-slider')?.addEventListener('input', (e) => {
 $('phone-screen-wrap')?.addEventListener('pointerdown', () => {
   if (phoneAudioEnabled) ensurePhoneAudioCtx();
 }, { passive: true });
+window.addEventListener('storage', (e) => {
+  if (e.key === 'knit_phone_audio') {
+    const nextOn = e.newValue !== '0';
+    if (nextOn !== phoneAudioEnabled) {
+      phoneAudioEnabled = nextOn;
+      syncPhoneAudioButtons();
+      const subPhone = activeView === 'phone' || !!(phonePipWin && !phonePipWin.closed);
+      wsSend({ type: 'sub_phone_audio', enabled: phoneAudioEnabled && subPhone });
+      if (!phoneAudioEnabled) resetPhoneAudioQueue();
+    }
+  } else if (e.key === 'knit_phone_audio_vol') {
+    const raw = e.newValue;
+    const v = (raw === null || raw === '') ? 100 : Number(raw);
+    phoneAudioVol = Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100;
+    syncPhoneAudioButtons();
+    applyPhoneAudioGain();
+  }
+});
 syncPhoneAudioButtons();
 
 // Universal Image Blob Decoder (fast createImageBitmap with automatic <img> fallback for Android 9 / Samsung Note 8 WebView!)

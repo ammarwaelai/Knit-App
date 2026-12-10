@@ -188,7 +188,23 @@
     let isPinned = true;
     let shotBusy = false;
     let phoneAudioOn = (() => { try { return localStorage.getItem('knit_phone_audio') !== '0'; } catch { return true; } })();
-    let audioCtx = null, audioNextT = 0;
+    let phoneAudioVol = (() => {
+      try {
+        const raw = localStorage.getItem('knit_phone_audio_vol');
+        if (raw === null || raw === '') return 100;
+        const v = Number(raw);
+        return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100;
+      } catch { return 100; }
+    })();
+    let audioCtx = null, audioGain = null, audioNextT = 0;
+
+    function applyAudioGain() {
+      if (!audioCtx || !audioGain) return;
+      const norm = Math.max(0, Math.min(1, phoneAudioVol / 100));
+      const g = norm <= 0.001 ? 0 : Math.pow(norm, 1.6);
+      try { audioGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.015); }
+      catch { try { audioGain.gain.value = g; } catch {} }
+    }
 
     function ensureAudioCtx() {
       if (!phoneAudioOn) return null;
@@ -197,6 +213,9 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
           audioCtx = new AC({ latencyHint: 'interactive' });
+          audioGain = audioCtx.createGain();
+          audioGain.connect(audioCtx.destination);
+          applyAudioGain();
         }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
@@ -223,7 +242,7 @@
       if (audioNextT < now + 0.015 || audioNextT > now + 0.24) audioNextT = now + 0.055;
       const src = ac.createBufferSource();
       src.buffer = ab;
-      src.connect(ac.destination);
+      src.connect(audioGain || ac.destination);
       try { src.start(audioNextT); } catch {}
       audioNextT += ab.duration;
     }
@@ -351,8 +370,8 @@
       ws = new WebSocket(`${proto}//${location.host}/ws${q}`);
       ws.binaryType = 'arraybuffer';
       ws.onopen = () => {
-        wsSend({ type: 'sub_phone_screen', enabled: true });
-        wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn });
+        wsSend({ type: 'sub_phone_screen', enabled: true, isFloat: true });
+        wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn, isFloat: true });
       };
       ws.onmessage = (ev) => {
         if (ev.data instanceof ArrayBuffer) {
@@ -484,7 +503,7 @@
       syncAudioBtn();
       if (phoneAudioOn) ensureAudioCtx();
       else if (audioCtx && audioCtx.state === 'running') { audioNextT = 0; audioCtx.suspend().catch(() => {}); }
-      wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn });
+      wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn, isFloat: true });
       try {
         await fetch('/api/android/stream/audio', {
           method: 'POST',
@@ -495,6 +514,20 @@
       showToast(isAr ? (phoneAudioOn ? 'تم تشغيل صوت الموبايل' : 'تم كتم صوت الموبايل') : (phoneAudioOn ? 'Phone Audio: ON' : 'Phone Audio: OFF'), 'ok');
     };
     canvas.addEventListener('pointerdown', () => { if (phoneAudioOn) ensureAudioCtx(); }, { passive: true });
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'knit_phone_audio_vol') {
+        const raw = e.newValue;
+        const v = (raw === null || raw === '') ? 100 : Number(raw);
+        phoneAudioVol = Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100;
+        applyAudioGain();
+      } else if (e.key === 'knit_phone_audio') {
+        phoneAudioOn = e.newValue !== '0';
+        syncAudioBtn();
+        if (phoneAudioOn) ensureAudioCtx();
+        else if (audioCtx && audioCtx.state === 'running') { audioNextT = 0; audioCtx.suspend().catch(() => {}); }
+        wsSend({ type: 'sub_phone_audio', enabled: phoneAudioOn, isFloat: true });
+      }
+    });
     btnPin.onclick = () => {
       isPinned = !isPinned;
       btnPin.classList.toggle('active', isPinned);

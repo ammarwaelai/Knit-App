@@ -1423,11 +1423,7 @@ androidBridge.on('audio', ({ sampleRate, channels, pcm }) => {
   hdr.writeUInt32BE((sampleRate || 48000) >>> 0, 1);
   hdr.writeUInt8((channels || 2) & 0xff, 5);
   const pkt = Buffer.concat([hdr, pcm]);
-  for (const [ws, meta] of clients) {
-    if (ws.readyState !== 1 || !meta.subPhoneScreen || !meta.subPhoneAudio) continue;
-    if (ws.bufferedAmount > 128 * 1024) continue;
-    try { ws.send(pkt, { binary: true }); } catch {}
-  }
+  relayPhoneAudioPkt(pkt);
 });
 
 androidBridge.on('stopped', () => {
@@ -1478,10 +1474,38 @@ function updatePcStreamDemand(forceKeyframe = false) {
 }
 
 function hasPhoneAudioSubscriber() {
+  let hasOpenFloat = false;
+  let floatAudioOn = false;
+  let mainAudioOn = false;
   for (const [ws, meta] of clients) {
-    if (ws.readyState === 1 && meta.subPhoneScreen && meta.subPhoneAudio) return true;
+    if (ws.readyState !== 1) continue;
+    if (meta.isPhoneFloat) {
+      hasOpenFloat = true;
+      if (meta.subPhoneScreen && meta.subPhoneAudio) floatAudioOn = true;
+    } else if (meta.subPhoneScreen && meta.subPhoneAudio) {
+      mainAudioOn = true;
+    }
   }
-  return false;
+  return hasOpenFloat ? floatAudioOn : mainAudioOn;
+}
+
+function relayPhoneAudioPkt(pkt, excludeWs = null) {
+  let hasOpenFloat = false;
+  let floatTarget = null;
+  let mainTarget = null;
+  for (const [cWs, cMeta] of clients) {
+    if (cWs === excludeWs || cWs.readyState !== 1) continue;
+    if (cMeta.isPhoneFloat) {
+      hasOpenFloat = true;
+      if (cMeta.subPhoneScreen && cMeta.subPhoneAudio) floatTarget = cWs;
+    } else if (cMeta.subPhoneScreen && cMeta.subPhoneAudio) {
+      mainTarget = cWs;
+    }
+  }
+  const target = hasOpenFloat ? floatTarget : mainTarget;
+  if (target && target.bufferedAmount <= 128 * 1024) {
+    try { target.send(pkt, { binary: true }); } catch {}
+  }
 }
 
 function updatePcAudioDemand() {
@@ -3822,6 +3846,7 @@ wss.on('connection', async (ws, req) => {
     subPcAudio: false,
     subPhoneScreen: false,
     subPhoneAudio: false,
+    isPhoneFloat: false,
     isCameraViewer: false,
     camWatchMode: 'h264',
     isCameraPublisher: false,
@@ -3920,12 +3945,8 @@ wss.on('connection', async (ws, req) => {
           try { vWs.send(outPkt, { binary: true }); } catch {}
         }
       } else if (buf.length > 6 && buf[0] === 0x07) {
-        // Zero-USB Native Android Screen Mirror Live Audio (AudioPlaybackCapture 48kHz Stereo PCM -> PC Phone Mirror!)
-        for (const [vWs, vMeta] of clients) {
-          if (vWs === ws || vWs.readyState !== 1 || !vMeta.subPhoneScreen || !vMeta.subPhoneAudio) continue;
-          if (vWs.bufferedAmount > 128 * 1024) continue;
-          try { vWs.send(buf, { binary: true }); } catch {}
-        }
+        // Zero-USB Native Android Screen Mirror Live Audio (AudioPlaybackCapture 48kHz Stereo PCM -> Single Active PC Window!)
+        relayPhoneAudioPkt(buf, ws);
       }
       return;
     }
@@ -3955,6 +3976,7 @@ wss.on('connection', async (ws, req) => {
           updatePcAudioDemand();
           break;
         case 'sub_phone_audio':
+          if (msg.isFloat) meta.isPhoneFloat = true;
           meta.subPhoneAudio = !!msg.enabled;
           if (nativePhoneClient?.screenStreaming) {
             const want = hasPhoneAudioSubscriber();
@@ -3967,6 +3989,7 @@ wss.on('connection', async (ws, req) => {
           winBridge.configureStream(msg.config || {});
           break;
         case 'sub_phone_screen': {
+          if (msg.isFloat) meta.isPhoneFloat = true;
           meta.subPhoneScreen = !!msg.enabled;
           syncMdnsScanDemand();
           if (meta.subPhoneScreen && androidBridge.streamMode === 'scrcpy') {
